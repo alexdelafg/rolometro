@@ -139,6 +139,33 @@ const fija = (g, anio) => { g.pista.cancion = { anio, titulo: 'Zafiro', artista:
   g.entrar('Solo').conectado = true; g.empezar(); await g.poner();
   assert.equal(g.fase, 'listo'); assert.equal(g.error, 'sin bocina');
   mal = false; await g.poner(); assert.equal(g.fase, 'adivina'); g.terminar();
+  // Rachas: a la tercera atinada seguida cae una ficha; fallar la apaga
+  g = nuevo(1, { meta: 9 }); a = g.jugadores[0]; a.fichas = 0;
+  const vuelta = async bien => { await g.poner(); fija(g, 1990); a.linea = [{ anio: 1980, titulo: 'q', artista: 'q' }]; g.confirmar(a, { lugar: bien ? 1 : 0 }); if (g.fase === 'robo') g.revelar(); const r = g.resultado.jugadas[0]; g.siguiente(); return r; };
+  assert.equal((await vuelta(true)).racha, 1); assert.equal((await vuelta(true)).fichaRacha, false); assert.equal(a.fichas, 0);
+  let jr = await vuelta(true); assert.equal(jr.racha, 3); assert(jr.fichaRacha); assert.equal(a.fichas, 1); assert.equal(g.vista(a).jugadores[0].racha, 3);
+  jr = await vuelta(false); assert.equal(jr.racha, 0); assert.equal(g.vista(a).jugadores[0].mala, 1); assert.equal(a.st.mejor, 3);
+
+  // Asalto: cuesta 4 fichas, quita una carta al azar y no deja a nadie en ceros
+  g = nuevo(3, { meta: 6 }); [a, b, d] = g.jugadores;
+  const carta = anio => ({ anio, titulo: 'T' + anio, artista: 'A', categoria: 'pop' });
+  a.linea = [carta(1980)]; b.linea = [carta(1970), carta(1990), carta(2000)]; d.linea = [carta(1985)];
+  a.fichas = 3; assert.throws(() => g.asaltar(a, b.n), /4 fichas/);
+  a.fichas = 5; assert.throws(() => g.asaltar(a, a.n)); assert.throws(() => g.asaltar(a, d.n), /ya no le puedes/);
+  g.asaltar(a, b.n);
+  assert.equal(a.fichas, 1); assert.equal(a.linea.length, 2); assert.equal(b.linea.length, 2);
+  assert(a.linea.every((c, i) => !i || a.linea[i - 1].anio <= c.anio), 'la carta asaltada queda en orden');
+  assert.equal(g.vista(d).asalto.de, a.n); assert.equal(g.vista(d).asalto.a, b.n);
+  a.fichas = 5; a.linea = [1, 2, 3, 4, 5].map(i => carta(1950 + i)); assert.throws(() => g.asaltar(a, b.n), /de oído/);
+  await g.poner(); a.fichas = 5; a.linea = [carta(1980)]; assert.throws(() => g.asaltar(a, b.n), /entre rola/);
+
+  // Premios del final: uno por persona
+  g = nuevo(3); [a, b, d] = g.jugadores;
+  Object.assign(a.st, { robos: 3, mejor: 4, fallas: 1 }); Object.assign(b.st, { mejor: 3, titulos: 2, fallas: 5 }); Object.assign(d.st, { fallas: 6, minis: 1 });
+  const pr = g.repartirPremios();
+  assert.deepEqual(pr.map(x => [x.clave, x.n]), [['ratero', a.n], ['fuego', b.n], ['mini', d.n]]);
+  assert.equal(pr[0].dato, '3 cartas ajenas'); assert.equal(pr[1].dato, 'racha de 3');
+
   console.log('Reglas: todo bien');
   process.exit(0);
 })();

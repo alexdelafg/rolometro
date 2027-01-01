@@ -11,6 +11,7 @@ const PUERTO = Number(process.env.PORT) || 3115;
 const PUBLICO = path.join(__dirname, 'public');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8' };
 const MAX_SALAS = 200;
+const REACCIONES = ['risa', 'fuego', 'aplauso', 'jitomate', 'llanto', 'corazon'];
 const MAX_PANTALLAS = 40;
 const HORAS_SIN_NADIE = 3;
 const MAX_FOTO = 60000;   // bytes del dibujo de cada quien
@@ -120,6 +121,14 @@ const deJugador = {
   robar: (s, j, d) => s.juego.robar(j, d.lugar),
   paso: (s, j) => s.juego.paso(j),
   comprar: (s, j) => s.juego.comprar(j),
+  asaltar: (s, j, d) => s.juego.asaltar(j, Number(d.n)),
+  // Reacciones: no cambian nada del juego, solo vuelan en todas las pantallas.
+  reaccion: (s, j, d) => {
+    const cual = REACCIONES.indexOf(String(d.cual)), ahora = Date.now();
+    if (cual < 0 || ahora - (j.ultimaReaccion || 0) < 200) return;
+    j.ultimaReaccion = ahora;
+    for (const x of s.pantallas) mandar(x.res, 'reaccion', { n: j.n, cual: REACCIONES[cual] });
+  },
   siguiente: (s, j) => { const g = s.juego; if (!g.activo || g.activo === j || s.esAnfitrion(j) || !g.activo.conectado) g.siguiente(); },
   salir: (s, j) => s.juego.quitar(j.n),
   control: (s, j) => s.juego.tomarControl(j),

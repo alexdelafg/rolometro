@@ -140,7 +140,46 @@ const LISTA_BAILES = Object.keys(BAILES);
 const baileDe = j => BAILES[j.baile] ? j.baile : LISTA_BAILES[j.n % LISTA_BAILES.length];
 const cara = (j, clase) => `<span class="cara ${clase || ''}" style="--c:${j.color}">${j.foto ? `<img src="/cara?sala=${e.sala}&v=${j.foto}" alt="">` : `<svg viewBox="0 0 300 300" aria-hidden="true">${monito(j.n, j.color)}</svg>`}</span>`;
 /** El monito que baila: cuerpo entero con la cara del jugador y su paso de baile. */
-const mono = (j, clase) => figura(cara(j), j.color, baileDe(j), clase);
+const mono = (j, clase) => figura(cara(j), j.color, baileDe(j), (clase || '') + (j.racha >= 3 ? ' fuego' : ''));
+const TRISTES = ['llora', 'berrinche', 'caida'];
+/** El monito del que falló: llora, hace berrinche o se cae de sentón. Si quiso robar y no pudo, sale corriendo. */
+const monoTriste = (j, robo) => figura(cara(j), j.color, robo ? 'huye' : TRISTES[(j.n + e.ronda) % 3], 'triste');
+/** Racha de atinadas seguidas (fueguito) o de puras fallas (nubecita). */
+const llama = j => j.racha >= 2 ? `<span class="llama${j.racha >= 3 ? ' fuerte' : ''}">🔥${j.racha}</span>` : j.mala >= 3 ? '<span class="nube">🌧️</span>' : '';
+const dichoRacha = x => x.racha >= 2 ? ` · 🔥 racha de ${x.racha}${x.fichaRacha ? ' (+1 ficha)' : ''}` : '';
+
+// ---------- reacciones: emojis que suben volando en todas las pantallas ----------
+const REACCIONES = { risa: '😂', fuego: '🔥', aplauso: '👏', jitomate: '🍅', llanto: '😭', corazon: '❤️' };
+function volar(d) {
+  const capa = document.getElementById('vuelo'), j = e && e.jugadores.find(x => x.n === d.n);
+  if (!capa || !REACCIONES[d.cual] || capa.childElementCount > 40) return;
+  const s = document.createElement('span');
+  s.className = 'vuela';
+  s.style.left = `${6 + Math.random() * 80}%`;
+  s.innerHTML = REACCIONES[d.cual] + (j ? cara(j) : '');
+  capa.appendChild(s);
+  setTimeout(() => { if (s.parentNode) s.parentNode.removeChild(s); }, 3200);
+}
+
+// ---------- asalto: alguien pagó fichas por quitarle una carta a otro ----------
+let asaltoVisto = '', relojAsalto;
+function verAsalto() {
+  const a = e.asalto, capa = document.getElementById('asalto');
+  if (!a || !capa) return;
+  const llave = `${e.sala}:${a.id}:${a.de}:${a.a}:${a.carta.titulo}`;
+  if (llave === asaltoVisto) return;
+  asaltoVisto = llave;
+  const de = e.jugadores.find(x => x.n === a.de), v = e.jugadores.find(x => x.n === a.a);
+  if (!de || !v) return;
+  capa.innerHTML = `<div class="golpe"><strong>¡Asalto!</strong>${figura(cara(de), de.color, 'huye')}<p><b>${esc(de.nombre)}</b> le quitó <b>«${esc(a.carta.titulo)}» (${a.carta.anio})</b> a <b>${esc(v.nombre)}</b></p></div>`;
+  capa.hidden = false;
+  clearTimeout(relojAsalto);
+  relojAsalto = setTimeout(() => { capa.hidden = true; }, 5500);
+}
+
+// ---------- premios del final ----------
+const PREMIOS = { ratero: '🦝', fuego: '🔥', dj: '🎧', mini: '🎮', salado: '🧂' };
+const listaPremios = () => !e.premios || !e.premios.length ? '' : `<ul class="premios">${e.premios.map(p => { const j = e.jugadores.find(x => x.n === p.n); return j ? `<li><span class="ico">${PREMIOS[p.clave]}</span>${cara(j)}<div><b>${p.titulo}</b><span>${esc(j.nombre)} · ${p.dato}</span></div></li>` : ''; }).join('')}</ul>`;
 
 // ---------- minijuegos: nombre y cómo se juega ----------
 const MINIS = {

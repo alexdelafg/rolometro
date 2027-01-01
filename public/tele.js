@@ -23,6 +23,7 @@ function pintarSala() {
 // ---------- mesa ----------
 const caraDe = (n, clase) => { const j = e.jugadores.find(x => x.n === n); return j ? cara(j, clase) : ''; };
 const monoDe = n => { const j = e.jugadores.find(x => x.n === n); return j ? mono(j) : ''; };
+const tristeDe = (n, robo) => { const j = e.jugadores.find(x => x.n === n); return j ? monoTriste(j, robo) : ''; };
 const nombre = n => esc((e.jugadores.find(j => j.n === n) || { nombre: 'Alguien' }).nombre);
 
 function pintarMesa() {
@@ -44,16 +45,18 @@ function pintarMesa() {
     escena = `<div class="dicho">${m.fin ? `<div class="caras n${Math.min(5, m.ganadores.length)}">${m.ganadores.slice(0, 5).map(monoDe).join('')}</div><h1>${res[0]}</h1><p>${res[1]}</p>` : `<p>Minijuego · cada quien en su celular</p><h1>${MINIS[m.cual][0]}</h1><p>${MINIS[m.cual][1]}</p><p class="premio">${premioMini(m)}</p><span data-limite></span>`}</div>${tablaMini()}`;
   } else if (e.fase === 'revelar') {
     const r = e.resultado, g = r.ganoCarta;
+    // Bailan los que ganaron la carta y, si queda lugar, sufren los que fallaron.
+    const fila = g.slice(0, 4).map(x => monoDe(x.n)).concat(r.jugadas.filter(x => !x.bien).slice(0, Math.max(0, 4 - g.length)).map(x => tristeDe(x.n, x.robo)));
     const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.some(x => x.n === g[0].n && x.bien && x.robo) ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
     escena = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
-      <div class="dicho">${g.length ? `<div class="caras carta n${Math.min(4, g.length)}">${g.slice(0, 4).map(x => monoDe(x.n)).join('')}</div>` : ''}<h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${caraDe(x.n)}${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
+      <div class="dicho">${fila.length ? `<div class="caras festejan n${fila.length}">${fila.join('')}</div>` : ''}<h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${caraDe(x.n)}${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}${dichoRacha(x)}</li>`).join('')}</ul></div>`;
   } else {
-    escena = `<div class="dicho ganador"><div class="caras n${Math.min(5, e.ganadores.length)}">${e.ganadores.slice(0, 5).map(monoDe).join('')}</div><p>La partida es de</p><h1>${juntar(e.ganadores.map(nombre))}</h1></div>`;
+    escena = `<div class="dicho ganador${e.premios && e.premios.length ? ' chico' : ''}"><div class="caras n${Math.min(5, e.ganadores.length)}">${e.ganadores.slice(0, 5).map(monoDe).join('')}</div><p>La partida es de</p><h1>${juntar(e.ganadores.map(nombre))}</h1></div>${listaPremios()}`;
   }
   pinta('escena', escena);
 
   const estado = j => !j.conectado ? 'sin conexión' : e.fase === 'adivina' && !activo ? (j.confirmado ? 'listo' : 'pensando') : e.fase === 'robo' && j !== activo ? (e.robos.some(r => r.n === j.n) ? 'apostó' : j.paso ? 'pasa' : 'decide') : '';
-  pinta('marcador', `<ul class="marcador${e.jugadores.length > 6 ? ' muchos' : ''}">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}" style="--c:${j.color}">${cara(j)}<div class="datos"><div class="arriba"><span class="nombre">${esc(j.nombre)}</span><span class="num">${j.linea.length}<small> de ${a.meta}</small></span></div>
+  pinta('marcador', `<ul class="marcador${e.jugadores.length > 6 ? ' muchos' : ''}">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}${j.racha >= 3 ? ' enllamas' : ''}" style="--c:${j.color}">${cara(j)}<div class="datos"><div class="arriba"><span class="nombre">${esc(j.nombre)}</span>${llama(j)}<span class="num">${j.linea.length}<small> de ${a.meta}</small></span></div>
     <div class="abajo">${fichas(j.fichas, e.fichasMax)}<span class="est">${estado(j)}</span></div></div></li>`).join('')}</ul>`);
 
   const quien = e.fase === 'final' ? e.jugadores.find(j => j.n === e.ganadores[0]) : activo;
@@ -76,6 +79,7 @@ function pintar(nuevo) {
   $('#sala').hidden = !enSala;
   $('#mesa').hidden = enSala;
   enSala ? pintarSala() : pintarMesa();
+  verAsalto();
 }
 
 const entrar = () => { location.search = `?sala=${encodeURIComponent($('#codigo').value.replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase())}`; };
@@ -98,6 +102,7 @@ noDormir();
 if (!sala) pedirCodigo();
 else conectar(() => `/eventos?${new URLSearchParams({ sala, p: pantalla, suena: suenaAqui ? 1 : 0 })}`, pintar, {
   tocar: d => tocar(d, r => mandarPantalla('sonando', r)),
+  reaccion: volar,
   callar,
   // 410 = la sala no existe. Si solo se cayó la red, se reintenta.
   cerrada: reabrir => mandar('/jugar/estoy', { sala }).then(reabrir, err => (/no existe/.test(err.message) ? pedirCodigo('Ese código no existe o la partida ya se cerró.') : reabrir())),

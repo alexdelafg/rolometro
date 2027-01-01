@@ -9,6 +9,9 @@ const MAX_JUGADORES = 12;
 const FICHAS_INICIO = 2;
 const FICHAS_MAX = 5;
 const COSTO_CARTA = 3;
+const COSTO_ASALTO = 4;     // fichas por quitarle una carta a otro
+const RACHA = 3;            // cada tantas atinadas seguidas cae una ficha de premio
+const CUENTAS = () => ({ racha: 0, mala: 0, mejor: 0, aciertos: 0, fallas: 0, robos: 0, titulos: 0, minis: 0 });
 
 // Cuántas veces sale cada género por vuelta; dentro de la vuelta van revueltos.
 const MEZCLAS = {
@@ -82,6 +85,8 @@ class Juego {
     this.error = null;
     this.resultado = null;
     this.ganadores = [];
+    this.premios = [];
+    this.asalto = null;
     this.suena = null;
     this.limite = null;
     clearTimeout(this.avisoMini);
@@ -107,7 +112,7 @@ class Juego {
     const j = {
       id: randomBytes(16).toString('hex'), n: this.sigN++, nombre,
       color: COLORES.find(c => !usados.has(c)) || COLORES[0],
-      fichas: FICHAS_INICIO, linea: [], conectado: false, borrador: {}, confirmado: false, paso: false,
+      fichas: FICHAS_INICIO, linea: [], conectado: false, borrador: {}, confirmado: false, paso: false, st: CUENTAS(),
     };
     if (this.fase !== 'sala') {
       // Quien llega tarde empieza con su carta, pero espera a la siguiente rola.
@@ -228,7 +233,7 @@ class Juego {
     if (this.filtradas().length < MINIMO) throw new Error('Hay muy pocas canciones con esos filtros. Abre más géneros o años.');
     this.reiniciar();
     this.jugadores = revolver(this.jugadores);
-    for (const j of this.jugadores) { j.fichas = FICHAS_INICIO; j.linea = []; }
+    for (const j of this.jugadores) { j.fichas = FICHAS_INICIO; j.linea = []; j.st = CUENTAS(); }
     for (const j of this.jugadores) j.linea.push(this.sacar());
     this.turno = -1;
     this.precargar();
@@ -410,8 +415,13 @@ class Juego {
       const bien = lugarCorrecto(j.linea, b.lugar, c.anio);
       const titulo = tituloParecido(b.titulo, c.titulo);
       const artista = artistaParecido(b.artista, c.artista);
-      if (titulo && artista) j.fichas = Math.min(FICHAS_MAX, j.fichas + 1);
-      r.jugadas.push({ n: j.n, bien, lugar: b.lugar ?? null, titulo, artista, ficha: titulo && artista, robo: false });
+      if (titulo && artista) { j.fichas = Math.min(FICHAS_MAX, j.fichas + 1); j.st.titulos++; }
+      // Rachas: cada RACHA atinadas seguidas cae una ficha. Fallar la apaga.
+      const st = j.st;
+      if (bien) { st.racha++; st.mala = 0; st.aciertos++; st.mejor = Math.max(st.mejor, st.racha); } else { st.racha = 0; st.mala++; st.fallas++; }
+      const premioRacha = bien && st.racha % RACHA === 0;
+      if (premioRacha) j.fichas = Math.min(FICHAS_MAX, j.fichas + 1);
+      r.jugadas.push({ n: j.n, bien, lugar: b.lugar ?? null, titulo, artista, ficha: titulo && artista, robo: false, racha: st.racha, fichaRacha: premioRacha });
     }
     if (this.activo) {
       const a = this.activo;
@@ -424,6 +434,7 @@ class Juego {
       const j = this.jugadores.find(y => y.n === x.n);
       const pos = insertar(j.linea, c);
       r.ganoCarta.push({ n: j.n, pos });
+      if (x.robo) j.st.robos++;
     }
     Object.assign(this, { fase: 'revelar', resultado: r, suena: null, limite: null });
     this.avisar();
@@ -444,6 +455,7 @@ class Juego {
     const puntos = j => j.linea.length * 100 + j.fichas;
     const max = Math.max(...llegaron.map(puntos));
     this.ganadores = llegaron.filter(j => puntos(j) === max).map(j => j.n);
+    this.premios = this.repartirPremios();
     this.fase = 'final';
     this.resultado = null;
     this.avisar();
@@ -461,6 +473,44 @@ class Juego {
   }
 
   /** Si el celular del anfitrión se apagó, cualquiera puede tomar el control. */
+  /** Asalto: por COSTO_ASALTO fichas le quitas una carta al azar a otro jugador. */
+  asaltar(j, n) {
+    if (!['listo', 'revelar'].includes(this.fase)) throw new Error('Se asalta entre rola y rola.');
+    const v = this.jugadores.find(x => x.n === n);
+    if (!v || v === j) throw new Error('Elige a quién asaltar.');
+    if (j.fichas < COSTO_ASALTO) throw new Error(`Necesitas ${COSTO_ASALTO} fichas.`);
+    if (j.linea.length >= this.ajustes.meta - 1) throw new Error('La última carta se gana de oído.');
+    if (v.linea.length < 2) throw new Error(`A ${v.nombre} ya no le puedes quitar nada.`);
+    j.fichas -= COSTO_ASALTO;
+    const i = Math.floor(Math.random() * v.linea.length), [c] = v.linea.splice(i, 1), pos = insertar(j.linea, c);
+    j.st.robos++;
+    // Que la carta recién ganada siga marcada en su lugar.
+    if (this.resultado) for (const g of this.resultado.ganoCarta) {
+      if (g.n === v.n) g.pos = i === g.pos ? -1 : g.pos - (i < g.pos ? 1 : 0);
+      if (g.n === j.n && pos <= g.pos) g.pos++;
+    }
+    this.asalto = { id: (this.asalto ? this.asalto.id : 0) + 1, de: j.n, a: v.n, t: Date.now(), carta: { anio: c.anio, titulo: c.titulo, artista: c.artista, categoria: c.categoria } };
+    this.avisar();
+  }
+
+  /** Los títulos del final: uno por persona como máximo, para repartir la risa. */
+  repartirPremios() {
+    const lista = [
+      ['ratero', 'El más ratero', st => st.robos, n => `${n} carta${n === 1 ? '' : 's'} ajena${n === 1 ? '' : 's'}`],
+      ['fuego', 'En llamas', st => (st.mejor >= 2 ? st.mejor : 0), n => `racha de ${n}`],
+      ['dj', 'El DJ', st => st.titulos, n => `${n} título${n === 1 ? '' : 's'} de oído`],
+      ['mini', 'Rey del minijuego', st => st.minis, n => `${n} minijuego${n === 1 ? '' : 's'}`],
+      ['salado', 'El salado', st => st.fallas, n => `${n} falla${n === 1 ? '' : 's'}`],
+    ];
+    const ya = new Set(), premios = [];
+    for (const [clave, titulo, de, dato] of lista) {
+      const libres = this.jugadores.filter(j => !ya.has(j.n)), max = Math.max(0, ...libres.map(j => de(j.st)));
+      const j = max > 0 && libres.find(x => de(x.st) === max);
+      if (j) { ya.add(j.n); premios.push({ clave, titulo, n: j.n, dato: dato(max) }); }
+    }
+    return premios;
+  }
+
   tomarControl(j) {
     const a = this.jugadores.find(x => x.n === this.anfitrion);
     if (a && a.conectado) throw new Error(`${a.nombre} sigue conectado.`);
@@ -529,14 +579,14 @@ class Juego {
       const lider = this.jugadores.filter(j => j !== ganan[0] && j.fichas > 0).sort((a, b) => b.linea.length - a.linea.length || b.fichas - a.fichas)[0];
       if (lider) { lider.fichas--; m.robado = lider.n; }
     }
-    for (const g of ganan) g.fichas = Math.min(FICHAS_MAX, g.fichas + 1);
+    for (const g of ganan) { g.fichas = Math.min(FICHAS_MAX, g.fichas + 1); g.st.minis++; }
     this.avisar();
   }
 
   terminar() {
     this.sonido.callar();
     this.reiniciar();
-    for (const j of this.jugadores) { j.linea = []; j.fichas = FICHAS_INICIO; }
+    for (const j of this.jugadores) { j.linea = []; j.fichas = FICHAS_INICIO; j.st = CUENTAS(); }
     this.avisar();
   }
 
@@ -552,17 +602,18 @@ class Juego {
       suena: this.suena ? { resta: Math.max(0, this.suena.hasta - ahora), total: this.suena.total } : null,
       limite: this.limite ? Math.max(0, this.limite - ahora) : null,
       robos: this.robos,
-      resultado: this.resultado, ganadores: this.ganadores,
+      resultado: this.resultado, ganadores: this.ganadores, premios: this.fase === 'final' ? this.premios : [],
+      asalto: this.asalto && ahora - this.asalto.t < 7000 ? { id: this.asalto.id, de: this.asalto.de, a: this.asalto.a, carta: this.asalto.carta } : null,
       mini: this.fase === 'mini' ? {
         id: this.mini.id, cual: this.mini.cual, premio: this.mini.premio, semilla: this.mini.semilla, fin: this.mini.fin,
         espera: Math.max(0, this.mini.empieza - ahora), resta: Math.max(0, this.mini.termina - ahora),
         ganadores: this.mini.ganadores, robado: this.mini.robado,
         puntos: this.jugadores.map(j => ({ n: j.n, p: this.mini.puntos.get(j.n)?.p || 0 })),
       } : null,
-      costoCarta: COSTO_CARTA, fichasMax: FICHAS_MAX,
+      costoCarta: COSTO_CARTA, costoAsalto: COSTO_ASALTO, fichasMax: FICHAS_MAX,
       mazo: esAnfitrion ? this.filtradas().length : undefined,
       jugadores: this.jugadores.map(j => ({
-        n: j.n, nombre: j.nombre, color: j.color, foto: j.foto ? j.foto.v : null, baile: j.baile || null, fichas: j.fichas, conectado: j.conectado,
+        n: j.n, nombre: j.nombre, color: j.color, foto: j.foto ? j.foto.v : null, baile: j.baile || null, fichas: j.fichas, conectado: j.conectado, racha: j.st.racha, mala: j.st.mala,
         confirmado: j.confirmado, paso: j.paso,
         lugar: (j === this.activo || j === yo) ? j.borrador.lugar ?? null : null,
         linea: j.linea.map(c => ({ anio: c.anio, titulo: c.titulo, artista: c.artista, categoria: c.categoria })),
