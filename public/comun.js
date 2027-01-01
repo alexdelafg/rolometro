@@ -1,6 +1,7 @@
 'use strict';
+// Este archivo, dibujos.js y tele.js corren también en navegadores de teles de hace años: sin `?.` ni `??`.
 const $ = s => document.querySelector(s);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = s => String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Solo toca el DOM si cambió algo: así no se pierde lo que alguien está escribiendo.
 const pintado = {};
@@ -109,7 +110,7 @@ document.addEventListener('click', noDormir);
 function conectar(ruta, alRecibir, extras = {}) {
   let es, ultimo = 0;
   const abrir = () => {
-    es?.close();
+    if (es) es.close();
     es = new EventSource(ruta());
     es.addEventListener('estado', ev => { ultimo = Date.now(); document.body.classList.remove('sin-red'); const e = JSON.parse(ev.data); fijarTiempos(e); alRecibir(e); });
     for (const k in extras) if (k !== 'cerrada') es.addEventListener(k, ev => extras[k](JSON.parse(ev.data)));

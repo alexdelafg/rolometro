@@ -4,24 +4,28 @@ let e = null, sala = (new URLSearchParams(location.search).get('sala') || '').to
 const mandarPantalla = (a, d) => mandar(`/jugar/${a}`, { sala, p: pantalla, ...d }).catch(err => aviso(err.message));
 const botonSonido = () => e.fuente !== 'muestras' ? '' : `<button class="boton suave" data-a="sonido" aria-pressed="${suenaAqui}">${suenaAqui ? 'Sonido: encendido' : 'Que suene aquí'}</button>`;
 
+const botonGrande = () => document.fullscreenEnabled && !document.fullscreenElement ? '<button class="boton suave" data-a="grande">Pantalla completa</button>' : '';
+document.addEventListener('fullscreenchange', () => { if (e) pintar(e); });
+
 function pedirCodigo(nota = '') {
   for (const s of ['sala', 'mesa']) $('#' + s).hidden = true;
   $('#pedir').hidden = false;
   $('#nota').textContent = nota;
+  $('#codigo').focus();
 }
 
 function pintarSala() {
   pinta('rocola', rocola());
-  pinta('union', `<div class="union">${qr(enlace(e.sala))}<div><p>Escanea con tu celular, o entra a</p><p class="url">${esc(location.host)}</p><p>y escribe el código</p>${teclas(e.sala)}</div></div>${botonSonido()}`);
+  pinta('union', `<div class="union">${qr(enlace(e.sala))}<div><p>Escanea con tu celular, o entra a</p><p class="url">${esc(location.host)}</p><p>y escribe el código</p>${teclas(e.sala)}</div></div><div class="fila">${botonGrande()}${botonSonido()}</div>`);
   pinta('gente', `<h2>Ya están</h2><ul class="gente">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span>${esc(j.nombre)}</li>`).join('')}</ul>`);
 }
 
 // ---------- mesa ----------
-const nombre = n => esc(e.jugadores.find(j => j.n === n)?.nombre || 'Alguien');
+const nombre = n => esc((e.jugadores.find(j => j.n === n) || { nombre: 'Alguien' }).nombre);
 
 function pintarMesa() {
   const activo = e.jugadores.find(j => j.n === e.activo), a = e.ajustes;
-  pinta('tope', `<span class="marca">Rolómetro</span>${e.fase === 'final' ? '' : `<span class="nota">Rola ${e.ronda}</span>`}<div class="controles">${botonSonido()}<span class="nota">Partida ${e.sala}</span></div>`);
+  pinta('tope', `<span class="marca">Rolómetro</span>${e.fase === 'final' ? '' : `<span class="nota">Rola ${e.ronda}</span>`}<div class="controles">${botonGrande()}${botonSonido()}<span class="nota">Partida ${e.sala}</span></div>`);
 
   let escena;
   const marco = h => `${dial()}<div class="dicho">${h}</div>`;
@@ -35,7 +39,7 @@ function pintarMesa() {
     escena = marco(`<h1>¿Alguien se la roba?</h1><p>Si crees que ${esc(activo.nombre)} falló, reta desde tu celular. Pueden retar todos.</p><span data-limite></span>`);
   } else if (e.fase === 'revelar') {
     const r = e.resultado, g = r.ganoCarta;
-    const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.find(x => x.n === g[0].n && x.bien)?.robo ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
+    const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.some(x => x.n === g[0].n && x.bien && x.robo) ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
     escena = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
       <div class="dicho"><h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
   } else {
@@ -44,7 +48,7 @@ function pintarMesa() {
   pinta('escena', escena);
 
   const estado = j => !j.conectado ? 'sin conexión' : e.fase === 'adivina' && !activo ? (j.confirmado ? 'listo' : 'pensando') : e.fase === 'robo' && j !== activo ? (e.robos.some(r => r.n === j.n) ? 'apostó' : j.paso ? 'pasa' : 'decide') : '';
-  pinta('marcador', `<ul class="marcador">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}" style="--c:${j.color}">
+  pinta('marcador', `<ul class="marcador${e.jugadores.length > 6 ? ' muchos' : ''}">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}" style="--c:${j.color}">
     <div class="arriba"><span class="nombre">${esc(j.nombre)}</span><span class="num">${j.linea.length}<small> de ${a.meta}</small></span></div>
     <div class="abajo">${fichas(j.fichas, e.fichasMax)}<span class="est">${estado(j)}</span></div></li>`).join('')}</ul>`);
 
@@ -52,13 +56,13 @@ function pintarMesa() {
   if (!quien) {
     return pinta('cinta', `<div class="fila">${qr(enlace(e.sala), 'chiquita')}<span class="nota">¿Llegó alguien más? Puede entrar a media partida con el código <strong>${e.sala}</strong>.</span></div>`);
   }
-  const nueva = e.fase === 'revelar' ? e.resultado.ganoCarta.find(g => g.n === quien.n)?.pos ?? -1 : -1;
+  const gano = e.fase === 'revelar' && e.resultado.ganoCarta.find(g => g.n === quien.n), nueva = gano ? gano.pos : -1;
   const marca = i => {
     if (!['adivina', 'robo'].includes(e.fase)) return '';
     const r = e.robos.filter(x => x.lugar === i).map(x => nombre(x.n)).join(', ');
     return (i === quien.lugar ? '<span class="marca-h">?</span>' : '') + (r ? `<span class="marca-h ladron">${r}</span>` : '');
   };
-  pinta('cinta', `<h2>La línea de ${esc(quien.nombre)}</h2><div class="riel-h">${quien.linea.map((c, i) => `${marca(i)}<div class="carta${i === nueva ? ' nueva' : ''}" ${decada(c)}><span class="anio">${c.anio}</span><span class="txt"><b>${esc(c.titulo)}</b><small>${esc(c.artista)}</small></span></div>`).join('')}${marca(quien.linea.length)}</div>`);
+  pinta('cinta', `<h2>La línea de ${esc(quien.nombre)}</h2><div class="riel-h${quien.linea.length > 7 ? ' llena' : ''}">${quien.linea.map((c, i) => `${marca(i)}<div class="carta${i === nueva ? ' nueva' : ''}" ${decada(c)}><span class="anio">${c.anio}</span><span class="txt"><b>${esc(c.titulo)}</b><small>${esc(c.artista)}</small></span></div>`).join('')}${marca(quien.linea.length)}</div>`);
 }
 
 function pintar(nuevo) {
@@ -72,7 +76,9 @@ function pintar(nuevo) {
 
 document.addEventListener('submit', ev => { ev.preventDefault(); location.search = `?sala=${encodeURIComponent($('#codigo').value.trim().toUpperCase())}`; });
 document.addEventListener('click', async ev => {
-  if (ev.target.closest('button')?.dataset.a !== 'sonido') return;
+  const boton = ev.target.closest('button');
+  if (boton && boton.dataset.a === 'grande') return document.documentElement.requestFullscreen().catch(() => aviso('Esta pantalla no dejó ponerse completa.'));
+  if (!boton || boton.dataset.a !== 'sonido') return;
   const si = !suenaAqui;
   if (si && !await permitirSonido()) return aviso('Esta pantalla no dejó activar el sonido.');
   if (!si) callar();
@@ -81,6 +87,7 @@ document.addEventListener('click', async ev => {
   pintar(e);
 });
 
+noDormir();
 if (!sala) pedirCodigo();
 else conectar(() => `/eventos?${new URLSearchParams({ sala, p: pantalla, suena: suenaAqui ? 1 : 0 })}`, pintar, {
   tocar: d => tocar(d, r => mandarPantalla('sonando', r)),
