@@ -9,7 +9,7 @@ const { Spotify, Muestras } = require('./musica');
 
 const PUERTO = Number(process.env.PORT) || 3115;
 const PUBLICO = path.join(__dirname, 'public');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8' };
 const MAX_SALAS = 200;
 const MAX_PANTALLAS = 40;
 const HORAS_SIN_NADIE = 3;

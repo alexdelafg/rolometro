@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5E0F22">
 <title>Rolómetro · ¿De qué año es esa rola?</title>
-<meta name="description" content="Suenan 15 segundos de una canción y hay que acomodarla en tu línea del tiempo. Cada quien juega desde su celular. Gratis y sin instalar nada.">
+<meta name="description" content="Adivina de qué año es la rola y, entre rola y rola, minijuegos. Cada quien juega desde su celular. Gratis y sin instalar nada.">
 <meta property="og:title" content="Rolómetro · ¿De qué año es esa rola?">
 <meta property="og:description" content="Suenan 15 segundos y hay que acomodar la canción en tu línea del tiempo. Pruébalo aquí mismo: cada quien desde su celular, gratis y sin instalar nada.">
 <meta property="og:image" content="https://rolometro.onrender.com/portada.png">
@@ -16,7 +16,7 @@
 <style>
 .hola { max-width: 520px; margin: 0 auto; padding: 22px 16px 56px; text-align: center; }
 .portada h1 { font-size: clamp(60px, 18vw, 96px); }
-.portada .lema { font-size: 1.4em; font-weight: 700; margin: 6px 0 18px; }
+.portada .lema { font-size: 1.4em; font-weight: 700; margin: 6px 0 10px; line-height: 1.25; } .portada .sub { margin: 0 auto 18px; max-width: 26em; color: var(--suave); text-wrap: balance; }
 .portada .boton { font-size: 1.2em; }
 .baja { margin-top: 18px; color: var(--ambar); font-weight: 700; } .baja span { display: inline-block; animation: b-brinquito .7s ease-in-out infinite; }
 
@@ -45,16 +45,29 @@
 .demo .pasos { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .juegos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0; }
 .juegos button { min-height: 40px; padding: 4px 12px; border-radius: 20px; background: #4A0E1C; border: 2px solid var(--borde); } .juegos .on { background: linear-gradient(#FFE08A, #FFB020); border-color: #FFE9B0; color: var(--tinta); font-weight: 700; }
-.lienzo { position: relative; width: min(100%, 300px); margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #D5DCE0; }
-.lienzo canvas { display: block; width: 100%; height: auto; touch-action: none; }
-.lienzo .tapa { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: 8px; background: #12030ACC; color: var(--ambar); font: 400 2em Limelight, Georgia, serif; }
-.lienzo .tapa small { font: 700 .5em Rubik, sans-serif; color: var(--marfil); }
+.cancha { position: relative; width: min(100%, 300px); margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #D5DCE0; }
+.cancha canvas { display: block; width: 100%; height: auto; aspect-ratio: 360 / 520; touch-action: none; }
+.cancha .tapa { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: 8px; background: #12030ACC; color: var(--ambar); font: 400 2em Limelight, Georgia, serif; }
+.cancha .tapa small { font: 700 .5em Rubik, sans-serif; color: var(--marfil); }
 .marca-mini { display: flex; justify-content: space-between; width: min(100%, 300px); margin: 0 auto 6px; font-weight: 700; } .marca-mini b { color: var(--ambar); }
 .asi { list-style: none; padding: 0; display: grid; gap: 10px; margin: 18px 0 4px; text-align: left; counter-reset: n; }
 .asi li { counter-increment: n; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; font-weight: 700; }
 .asi li::before { content: counter(n); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(#FFE08A, #FFB020); color: var(--tinta); font: 400 1.5em Limelight, Georgia, serif; border: 3px solid #FFF6E2; }
 
-.hola > h2 { font-size: 2.3em; margin: 44px 0 14px; }
+.hola > h2 { font-size: 2.6em; margin: 48px 0 6px; }
+.trozo { margin-top: 26px; padding: 22px 16px; border-radius: 16px; background: #2B060Ecc; border: 2px solid var(--borde); }
+.trozo h3 { font: 400 2.2em/1.05 Yellowtail, 'Brush Script MT', cursive; color: var(--neon); text-shadow: 0 0 14px #FF7A3D; margin-bottom: 8px; }
+.trozo p { text-wrap: pretty; } .trozo strong { color: var(--ambar); }
+.trozo img { display: block; height: auto; }
+.cel-foto { width: min(72%, 250px); margin: 0 auto 16px; border-radius: 26px; border: 6px solid #12030A; box-shadow: 0 0 0 2px #D5DCE0, 0 0 30px #FF7A3D66; } p + .cel-foto { margin: 18px auto 0; }
+.tele-foto { width: 100%; margin: 6px 0 14px; border-radius: 8px; border: 5px solid #12030A; box-shadow: 0 0 0 2px #D5DCE0, 0 0 30px #FF7A3D55; } p + .tele-foto { margin: 16px 0 0; }
+.tira { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 16px -16px 0; padding: 4px 16px 8px; -webkit-overflow-scrolling: touch; scrollbar-width: none; } .tira::-webkit-scrollbar { display: none; }
+.tira figure { flex: none; width: 150px; margin: 0; scroll-snap-align: center; } .tira img { width: 100%; border-radius: 10px; border: 3px solid #D5DCE0; }
+.tira figcaption { margin-top: 6px; font-weight: 700; } .tira small { display: block; font-weight: 500; color: var(--suave); line-height: 1.2; }
+.desliza { margin-top: 4px; font-size: .9em; color: var(--suave); }
+.caras-foto { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px; } .caras-foto img { width: 100%; border-radius: 24%; border: 3px solid #FFF6E2; } .caras-foto img:nth-child(2) { animation: b-cumbia 1s ease-in-out infinite; } .caras-foto img:nth-child(1) { animation: b-caballo .5s ease-in-out infinite; } .caras-foto img:nth-child(3) { animation: b-gelatina .7s ease-in-out infinite; }
+.artistas { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px 0 14px; } .artistas span { padding: 4px 10px; border-radius: 4px; background: var(--papel); color: var(--tinta); font: 700 .85em 'Courier Prime', 'Courier New', monospace; text-transform: uppercase; }
+@media (min-width: 600px) { .desliza { display: none; } .tira { justify-content: center; } .tira figure { width: 88px; } .tira small { display: none; } }
 .falta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .falta div { padding: 14px 6px; border-radius: 10px; background: var(--papel); color: var(--tinta); font-weight: 700; line-height: 1.2; }
 .falta span { display: block; font-size: 2.2em; margin-bottom: 4px; } .falta small { display: block; font-weight: 500; color: #8A2A3C; margin-top: 2px; }
@@ -66,7 +79,8 @@
 <main class="hola">
   <header class="portada">
     <h1>Rolómetro</h1>
-    <p class="lema">Suena una rola 15 segundos.<br>¿De qué año es?</p>
+    <p class="lema">Adivina de qué año es la rola.<br>Y entre rola y rola, ¡minijuegos!</p>
+    <p class="sub">Suenan 15 segundos, la acomodas en tu línea del tiempo y cada 3 rolas todos juegan un minijuego tipo Flappy Bird. Cada quien desde su cel.</p>
     <a class="boton" href="/">Crear una partida</a>
     <p class="baja">o pruébalo aquí abajo <span>👇</span></p>
   </header>
@@ -76,13 +90,58 @@
     <div id="paso" aria-live="polite"></div>
   </section>
 
+  <h2>Así se ve</h2>
+
+  <section class="trozo">
+    <img class="cel-foto" src="fotos/acomoda.jpg" width="560" height="1034" loading="lazy" alt="El celular de quien juega: suena la rola y elige entre antes de 1982, entre 1982 y 1990, o después.">
+    <h3>Adivina la rola</h3>
+    <p>Suenan <strong>15 segundos</strong> de una parte sorpresa. ¿Salió antes o después de las que ya tienes? Si le atinas, <strong>te quedas la carta</strong>. Si fallas, los demás <strong>te la pueden robar</strong>.</p>
+  </section>
+
+  <section class="trozo">
+    <h3>Juega minijuegos</h3>
+    <p>Cada 3 rolas, todos juegan <strong>25 segundos</strong> en su cel. Quien haga más puntos gana una ficha… o <strong>se la quita al que va ganando</strong>. Para que también gane el que no le sabe a la música.</p>
+    <div class="tira">
+      <figure><img src="fotos/mini-pajarito.jpg" width="360" height="520" loading="lazy" alt="Minijuego del pajarito que vuela entre tubos"><figcaption>Pajarito<small>tipo Flappy Bird</small></figcaption></figure>
+      <figure><img src="fotos/mini-carritos.jpg" width="360" height="520" loading="lazy" alt="Minijuego de carritos esquivando coches"><figcaption>Carritos<small>esquiva y agarra estrellas</small></figcaption></figure>
+      <figure><img src="fotos/mini-pinata.jpg" width="360" height="520" loading="lazy" alt="Minijuego de pegarle a la piñata"><figcaption>Piñata<small>¡dale, dale, dale!</small></figcaption></figure>
+      <figure><img src="fotos/mini-topos.jpg" width="360" height="520" loading="lazy" alt="Minijuego de pegarle a los topos"><figcaption>Topos<small>al topo sí, a la bomba no</small></figcaption></figure>
+      <figure><img src="fotos/mini-memorama.jpg" width="360" height="520" loading="lazy" alt="Minijuego de memorama"><figcaption>Memorama<small>encuentra los pares</small></figcaption></figure>
+    </div>
+    <p class="desliza">desliza para ver los cinco 👉</p>
+  </section>
+
+  <section class="trozo">
+    <h3>Ponte cara</h3>
+    <div class="caras-foto">
+      <img src="fotos/cara-1.jpg" width="360" height="361" loading="lazy" alt="Foto vuelta caricatura con orejas de conejo y lentes de estrella">
+      <img src="fotos/cara-2.jpg" width="360" height="361" loading="lazy" alt="Foto en pop art con corona y lentes oscuros">
+      <img src="fotos/cara-3.jpg" width="360" height="361" loading="lazy" alt="Foto vuelta caricatura con afro y lentes de corazón">
+    </div>
+    <p>Tu selfie se vuelve <strong>caricatura</strong> con sombrero, lentes o bigote. (Aquí posó un mapache.) Y cuando ganas, <strong>tu cara baila</strong>: hay 22 pasos, del Caballo dorado al Moonwalk.</p>
+    <img class="cel-foto" src="fotos/gana.jpg" width="560" height="1034" loading="lazy" alt="El celular de quien ganó la carta: su monito baila y elige el paso de baile.">
+  </section>
+
+  <section class="trozo">
+    <h3>Todo en la tele</h3>
+    <img class="tele-foto" src="fotos/tele.jpg" width="1100" height="619" loading="lazy" alt="La tele muestra la carta de 1986, quién le atinó, el marcador y la línea del tiempo.">
+    <p>Abre la partida en la tele y todos ven <strong>quién va ganando</strong>, las líneas del tiempo y los minijuegos en vivo.</p>
+    <img class="tele-foto" src="fotos/tele-mini.jpg" width="1100" height="619" loading="lazy" alt="La tele durante un minijuego, con los puntos de cada quien.">
+  </section>
+
+  <section class="trozo">
+    <h3>989 rolas, de todo</h3>
+    <p class="artistas"><span>Juan Gabriel</span><span>Nirvana</span><span>Luis Miguel</span><span>The Beatles</span><span>Maná</span><span>Michael Jackson</span><span>Selena</span><span>Queen</span><span>Bad Bunny</span><span>The Rolling Stones</span><span>Shakira</span><span>AC/DC</span><span>Los Ángeles Azules</span><span>Madonna</span><span>Caifanes</span><span>Daddy Yankee</span></p>
+    <p>Rock, pop, cumbia, boleros, reggaetón, hip hop… <strong>en inglés y en español, de los 50 a hoy</strong>. Tú eliges la mezcla.</p>
+  </section>
+
   <h2>Qué necesitas</h2>
   <div class="falta">
     <div><span>📱</span>Un cel por persona<small>con internet</small></div>
     <div><span>🔊</span>Dónde suene<small>un cel o tu Spotify</small></div>
     <div><span>📺</span>Una tele<small>si quieren, de marcador</small></div>
   </div>
-  <p class="trae">989 rolas en inglés y en español, de los 50 a hoy · De 1 a 12 jugadores · Gratis, sin instalar nada</p>
+  <p class="trae">De 1 a 12 jugadores · Gratis · Sin instalar nada</p>
 
   <section class="cierre">
     <a class="boton" href="/">Crear una partida</a>
@@ -159,7 +218,7 @@
     () => `<p class="num">Paso 4 de 4</p><h2>¡Minijuego!</h2><p>Sale cada 3 rolas. <strong>Quien haga más puntos gana una ficha.</strong></p>
       <div class="juegos">${Object.keys(MINIS).map(k => `<button data-mini="${k}" class="${cual === k ? 'on' : ''}">${MINIS[k]}</button>`).join('')}</div>
       <div class="marca-mini"><span id="tiempo">${puntos === null ? DURA : 0} s</span><span>Puntos: <b id="pts">${puntos || 0}</b></span></div>
-      <div class="lienzo"><canvas id="lienzo" width="360" height="520"></canvas><button class="tapa" id="tapa" data-a="jugar">${puntos === null ? `Toca para jugar<small>${AYUDA[cual]}</small>` : `${puntos} punto${puntos === 1 ? '' : 's'}<small>Toca para jugar otra vez</small>`}</button></div>
+      <div class="cancha"><canvas id="lienzo" width="360" height="520"></canvas><button class="tapa" id="tapa" data-a="jugar">${puntos === null ? `Toca para jugar<small>${AYUDA[cual]}</small>` : `${puntos} punto${puntos === 1 ? '' : 's'}<small>Toca para jugar otra vez</small>`}</button></div>
       <div class="acciones"><button class="boton" data-a="sigue">${puntos === null ? 'Saltar' : 'Listo'}</button></div>`,
     () => `<h2>¡Ya sabes jugar!</h2><p>Gana quien junte <strong>10 cartas</strong>.</p>
       <ol class="asi"><li>Tú creas la partida</li><li>Les pasas el código o el QR</li><li>Cada quien juega en su cel</li></ol>
