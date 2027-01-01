@@ -2,7 +2,7 @@
 # Una canción por renglón:   año | título | artista | categoría
 # Agrega, borra o corrige lo que quieras y vuelve a abrir el juego.
 # El año es el del lanzamiento ORIGINAL, no el de remasterizaciones.
-# Categorías: baladas, pop, rock, regional, tropical, urbano, ingles
+# Categorías: baladas, pop, rock, regional, tropical, urbano (en español), clasico (rock en inglés), ingles (pop en inglés)
 
 # ---------- BALADAS Y CLÁSICAS ----------
 1966 | Yo soy aquel | Raphael | baladas
@@ -295,8 +295,10 @@
 1953 | Cien años | Pedro Infante | regional
 1965 | Sombras | Javier Solís | regional
 1965 | Payaso | Javier Solís | regional
+1971 | El rey | José Alfredo Jiménez | regional
 1972 | Volver, volver | Vicente Fernández | regional
 1974 | Se me olvidó otra vez | Juan Gabriel | regional
+1974 | Contrabando y traición | Los Tigres del Norte | regional
 1986 | La puerta negra | Los Tigres del Norte | regional
 1987 | Tu cárcel | Los Bukis | regional
 1989 | Por tu maldito amor | Vicente Fernández | regional
@@ -316,13 +318,17 @@
 1997 | No sé olvidar | Alejandro Fernández | regional
 1998 | Por mujeres como tú | Pepe Aguilar | regional
 2000 | Secreto de amor | Joan Sebastian | regional
+2003 | Mátalas | Alejandro Fernández | regional
 2004 | Me dediqué a perderte | Alejandro Fernández | regional
 2007 | Estos celos | Vicente Fernández | regional
 2008 | Te presumo | Banda El Recodo | regional
 2009 | La gran señora | Jenni Rivera | regional
+2012 | Mi razón de ser | Banda MS | regional
+2014 | Hermosa experiencia | Banda MS | regional
+2016 | El color de tus ojos | Banda MS | regional
 2017 | Adiós amor | Christian Nodal | regional
-2019 | Caballero | Alejandro Fernández | regional
 2018 | De los besos que te di | Christian Nodal | regional
+2019 | Caballero | Alejandro Fernández | regional
 2019 | Amor tumbado | Natanael Cano | regional
 2020 | Dime cómo quieres | Christian Nodal, Ángela Aguilar | regional
 2020 | El tóxico | Grupo Firme, Carin León | regional
@@ -456,101 +462,311 @@
 2025 | Baile inolvidable | Bad Bunny | urbano
 2025 | NUEVAYoL | Bad Bunny | urbano
 
-# ---------- EN INGLÉS ----------
-1957 | Jailhouse Rock | Elvis Presley | ingles
-1958 | La Bamba | Ritchie Valens | ingles
-1958 | Johnny B. Goode | Chuck Berry | ingles
+# ---------- ROCK EN INGLÉS ----------
+1957 | Jailhouse Rock | Elvis Presley | clasico
+1958 | La Bamba | Ritchie Valens | clasico
+1958 | Johnny B. Goode | Chuck Berry | clasico
+1963 | Twist and Shout | The Beatles | clasico
+1964 | A Hard Day's Night | The Beatles | clasico
+1964 | You Really Got Me | The Kinks | clasico
+1964 | The House of the Rising Sun | The Animals | clasico
+1965 | (I Can't Get No) Satisfaction | The Rolling Stones | clasico
+1965 | Help! | The Beatles | clasico
+1965 | Yesterday | The Beatles | clasico
+1965 | California Dreamin' | The Mamas & The Papas | clasico
+1966 | Paint It, Black | The Rolling Stones | clasico
+1966 | Wild Thing | The Troggs | clasico
+1966 | Good Vibrations | The Beach Boys | clasico
+1967 | Light My Fire | The Doors | clasico
+1967 | Ruby Tuesday | The Rolling Stones | clasico
+1967 | Purple Haze | Jimi Hendrix | clasico
+1967 | Sunshine of Your Love | Cream | clasico
+1967 | Break On Through (To the Other Side) | The Doors | clasico
+1968 | Hey Jude | The Beatles | clasico
+1968 | Jumpin' Jack Flash | The Rolling Stones | clasico
+1968 | Sympathy for the Devil | The Rolling Stones | clasico
+1968 | Born to Be Wild | Steppenwolf | clasico
+1968 | Hello, I Love You | The Doors | clasico
+1969 | Here Comes the Sun | The Beatles | clasico
+1969 | Bad Moon Rising | Creedence Clearwater Revival | clasico
+1969 | Come Together | The Beatles | clasico
+1969 | Honky Tonk Women | The Rolling Stones | clasico
+1969 | Gimme Shelter | The Rolling Stones | clasico
+1969 | Whole Lotta Love | Led Zeppelin | clasico
+1969 | Fortunate Son | Creedence Clearwater Revival | clasico
+1969 | Proud Mary | Creedence Clearwater Revival | clasico
+1969 | Space Oddity | David Bowie | clasico
+1970 | Let It Be | The Beatles | clasico
+1970 | Oye cómo va | Santana | clasico
+1970 | Black Magic Woman | Santana | clasico
+1970 | Paranoid | Black Sabbath | clasico
+1970 | Have You Ever Seen the Rain | Creedence Clearwater Revival | clasico
+1970 | Immigrant Song | Led Zeppelin | clasico
+1971 | Stairway to Heaven | Led Zeppelin | clasico
+1971 | Brown Sugar | The Rolling Stones | clasico
+1971 | Wild Horses | The Rolling Stones | clasico
+1971 | Imagine | John Lennon | clasico
+1971 | Black Dog | Led Zeppelin | clasico
+1971 | Riders on the Storm | The Doors | clasico
+1971 | Baba O'Riley | The Who | clasico
+1972 | Smoke on the Water | Deep Purple | clasico
+1972 | Rocket Man | Elton John | clasico
+1973 | Angie | The Rolling Stones | clasico
+1973 | Dream On | Aerosmith | clasico
+1973 | Money | Pink Floyd | clasico
+1973 | Knockin' on Heaven's Door | Bob Dylan | clasico
+1974 | Sweet Home Alabama | Lynyrd Skynyrd | clasico
+1974 | It's Only Rock 'n' Roll (But I Like It) | The Rolling Stones | clasico
+1975 | Bohemian Rhapsody | Queen | clasico
+1975 | Wish You Were Here | Pink Floyd | clasico
+1975 | Rock and Roll All Nite | KISS | clasico
+1975 | Kashmir | Led Zeppelin | clasico
+1975 | Walk This Way | Aerosmith | clasico
+1976 | Hotel California | Eagles | clasico
+1976 | (Don't Fear) The Reaper | Blue Öyster Cult | clasico
+1976 | More Than a Feeling | Boston | clasico
+1976 | Somebody to Love | Queen | clasico
+1976 | Blitzkrieg Bop | Ramones | clasico
+1976 | Carry On Wayward Son | Kansas | clasico
+1977 | We Will Rock You | Queen | clasico
+1977 | We Are the Champions | Queen | clasico
+1977 | Dreams | Fleetwood Mac | clasico
+1977 | "Heroes" | David Bowie | clasico
+1977 | Cocaine | Eric Clapton | clasico
+1977 | Dust in the Wind | Kansas | clasico
+1978 | Don't Stop Me Now | Queen | clasico
+1978 | Miss You | The Rolling Stones | clasico
+1978 | Beast of Burden | The Rolling Stones | clasico
+1978 | Roxanne | The Police | clasico
+1978 | Sultans of Swing | Dire Straits | clasico
+1979 | Highway to Hell | AC/DC | clasico
+1979 | Another Brick in the Wall, Pt. 2 | Pink Floyd | clasico
+1979 | I Was Made for Lovin' You | KISS | clasico
+1979 | London Calling | The Clash | clasico
+1979 | Crazy Little Thing Called Love | Queen | clasico
+1979 | Message in a Bottle | The Police | clasico
+1979 | Comfortably Numb | Pink Floyd | clasico
+1979 | My Sharona | The Knack | clasico
+1979 | Boys Don't Cry | The Cure | clasico
+1980 | Back in Black | AC/DC | clasico
+1980 | Another One Bites the Dust | Queen | clasico
+1980 | You Shook Me All Night Long | AC/DC | clasico
+1981 | Don't Stop Believin' | Journey | clasico
+1981 | Start Me Up | The Rolling Stones | clasico
+1981 | Under Pressure | Queen, David Bowie | clasico
+1981 | I Love Rock 'n Roll | Joan Jett & the Blackhearts | clasico
+1982 | Africa | TOTO | clasico
+1982 | Eye of the Tiger | Survivor | clasico
+1982 | Should I Stay or Should I Go | The Clash | clasico
+1982 | Rock the Casbah | The Clash | clasico
+1983 | Every Breath You Take | The Police | clasico
+1983 | Sunday Bloody Sunday | U2 | clasico
+1983 | Cum On Feel the Noize | Quiet Riot | clasico
+1984 | I Want to Break Free | Queen | clasico
+1984 | Rock You Like a Hurricane | Scorpions | clasico
+1984 | Still Loving You | Scorpions | clasico
+1984 | Summer of '69 | Bryan Adams | clasico
+1984 | Radio Ga Ga | Queen | clasico
+1984 | Born in the U.S.A. | Bruce Springsteen | clasico
+1984 | We're Not Gonna Take It | Twisted Sister | clasico
+1985 | Money for Nothing | Dire Straits | clasico
+1985 | Don't You (Forget About Me) | Simple Minds | clasico
+1986 | Livin' on a Prayer | Bon Jovi | clasico
+1986 | The Final Countdown | Europe | clasico
+1986 | You Give Love a Bad Name | Bon Jovi | clasico
+1987 | Sweet Child O' Mine | Guns N' Roses | clasico
+1987 | Welcome to the Jungle | Guns N' Roses | clasico
+1987 | Paradise City | Guns N' Roses | clasico
+1987 | With or Without You | U2 | clasico
+1987 | Pour Some Sugar on Me | Def Leppard | clasico
+1987 | Just Like Heaven | The Cure | clasico
+1989 | Free Fallin' | Tom Petty | clasico
+1990 | Thunderstruck | AC/DC | clasico
+1990 | Wind of Change | Scorpions | clasico
+1991 | Smells Like Teen Spirit | Nirvana | clasico
+1991 | Losing My Religion | R.E.M. | clasico
+1991 | Enter Sandman | Metallica | clasico
+1991 | November Rain | Guns N' Roses | clasico
+1991 | Nothing Else Matters | Metallica | clasico
+1991 | Under the Bridge | Red Hot Chili Peppers | clasico
+1991 | Come as You Are | Nirvana | clasico
+1992 | Friday I'm in Love | The Cure | clasico
+1992 | Creep | Radiohead | clasico
+1992 | What's Up? | 4 Non Blondes | clasico
+1994 | Zombie | The Cranberries | clasico
+1994 | Basket Case | Green Day | clasico
+1995 | Wonderwall | Oasis | clasico
+1997 | Bitter Sweet Symphony | The Verve | clasico
+1997 | Everlong | Foo Fighters | clasico
+1998 | Iris | Goo Goo Dolls | clasico
+1999 | Smooth | Santana, Rob Thomas | clasico
+1999 | Californication | Red Hot Chili Peppers | clasico
+1999 | All the Small Things | blink-182 | clasico
+2000 | In the End | Linkin Park | clasico
+2000 | It's My Life | Bon Jovi | clasico
+2001 | How You Remind Me | Nickelback | clasico
+2001 | Chop Suey! | System of a Down | clasico
+2003 | Mr. Brightside | The Killers | clasico
+2003 | Seven Nation Army | The White Stripes | clasico
+2003 | Bring Me to Life | Evanescence | clasico
+2004 | Boulevard of Broken Dreams | Green Day | clasico
+2004 | Take Me Out | Franz Ferdinand | clasico
+2008 | Viva la Vida | Coldplay | clasico
+2008 | Sex on Fire | Kings of Leon | clasico
+2013 | Do I Wanna Know? | Arctic Monkeys | clasico
+2017 | Believer | Imagine Dragons | clasico
+
+# ---------- POP EN INGLÉS ----------
 1961 | Can't Help Falling in Love | Elvis Presley | ingles
-1963 | Twist and Shout | The Beatles | ingles
-1965 | (I Can't Get No) Satisfaction | The Rolling Stones | ingles
-1966 | Paint It, Black | The Rolling Stones | ingles
-1967 | Light My Fire | The Doors | ingles
-1968 | Hey Jude | The Beatles | ingles
-1969 | Here Comes the Sun | The Beatles | ingles
-1969 | Bad Moon Rising | Creedence Clearwater Revival | ingles
-1970 | Let It Be | The Beatles | ingles
-1970 | Oye cómo va | Santana | ingles
-1971 | Stairway to Heaven | Led Zeppelin | ingles
-1975 | Bohemian Rhapsody | Queen | ingles
+1961 | Stand by Me | Ben E. King | ingles
+1961 | Hit the Road Jack | Ray Charles | ingles
+1963 | Be My Baby | The Ronettes | ingles
+1964 | Oh, Pretty Woman | Roy Orbison | ingles
+1964 | My Girl | The Temptations | ingles
+1965 | I Got You (I Feel Good) | James Brown | ingles
+1967 | Respect | Aretha Franklin | ingles
+1967 | Can't Take My Eyes Off You | Frankie Valli | ingles
+1967 | What a Wonderful World | Louis Armstrong | ingles
+1969 | Suspicious Minds | Elvis Presley | ingles
+1969 | I Want You Back | The Jackson 5 | ingles
+1969 | Sugar, Sugar | The Archies | ingles
+1969 | My Way | Frank Sinatra | ingles
+1971 | Take Me Home, Country Roads | John Denver | ingles
+1972 | Superstition | Stevie Wonder | ingles
+1973 | Killing Me Softly with His Song | Roberta Flack | ingles
+1974 | Waterloo | ABBA | ingles
+1974 | Kung Fu Fighting | Carl Douglas | ingles
+1975 | Mamma Mia | ABBA | ingles
 1976 | Dancing Queen | ABBA | ingles
-1976 | Hotel California | Eagles | ingles
-1977 | We Will Rock You | Queen | ingles
+1976 | Daddy Cool | Boney M. | ingles
 1977 | Stayin' Alive | Bee Gees | ingles
+1977 | How Deep Is Your Love | Bee Gees | ingles
 1978 | I Will Survive | Gloria Gaynor | ingles
 1978 | Y.M.C.A. | Village People | ingles
 1978 | September | Earth, Wind & Fire | ingles
-1978 | Don't Stop Me Now | Queen | ingles
+1978 | Le Freak | Chic | ingles
+1978 | Rasputin | Boney M. | ingles
+1978 | You're the One That I Want | John Travolta, Olivia Newton-John | ingles
+1978 | Da Ya Think I'm Sexy? | Rod Stewart | ingles
 1979 | Gimme! Gimme! Gimme! | ABBA | ingles
-1979 | Highway to Hell | AC/DC | ingles
-1979 | Another Brick in the Wall, Pt. 2 | Pink Floyd | ingles
-1980 | Back in Black | AC/DC | ingles
-1980 | Another One Bites the Dust | Queen | ingles
-1981 | Don't Stop Believin' | Journey | ingles
+1979 | Don't Stop 'Til You Get Enough | Michael Jackson | ingles
+1979 | Hot Stuff | Donna Summer | ingles
+1980 | Call Me | Blondie | ingles
+1980 | Celebration | Kool & The Gang | ingles
+1981 | Tainted Love | Soft Cell | ingles
+1981 | Physical | Olivia Newton-John | ingles
 1982 | Billie Jean | Michael Jackson | ingles
 1982 | Thriller | Michael Jackson | ingles
-1982 | Africa | TOTO | ingles
-1982 | Eye of the Tiger | Survivor | ingles
+1982 | Beat It | Michael Jackson | ingles
+1982 | Maneater | Daryl Hall & John Oates | ingles
 1983 | Sweet Dreams (Are Made of This) | Eurythmics | ingles
 1983 | Girls Just Want to Have Fun | Cyndi Lauper | ingles
-1983 | Every Breath You Take | The Police | ingles
+1983 | Total Eclipse of the Heart | Bonnie Tyler | ingles
+1983 | Karma Chameleon | Culture Club | ingles
+1983 | Flashdance... What a Feeling | Irene Cara | ingles
+1983 | Uptown Girl | Billy Joel | ingles
+1983 | Time After Time | Cyndi Lauper | ingles
+1983 | Let's Dance | David Bowie | ingles
 1984 | Wake Me Up Before You Go-Go | Wham! | ingles
-1984 | I Want to Break Free | Queen | ingles
 1984 | Like a Virgin | Madonna | ingles
-1986 | Livin' on a Prayer | Bon Jovi | ingles
-1986 | The Final Countdown | Europe | ingles
+1984 | Footloose | Kenny Loggins | ingles
+1984 | Careless Whisper | George Michael | ingles
+1984 | Ghostbusters | Ray Parker Jr. | ingles
+1984 | Purple Rain | Prince | ingles
+1984 | Forever Young | Alphaville | ingles
+1984 | I Just Called to Say I Love You | Stevie Wonder | ingles
+1984 | Material Girl | Madonna | ingles
+1984 | What's Love Got to Do with It | Tina Turner | ingles
+1985 | Everybody Wants to Rule the World | Tears for Fears | ingles
+1985 | Running Up That Hill (A Deal with God) | Kate Bush | ingles
 1986 | La isla bonita | Madonna | ingles
-1987 | Sweet Child O' Mine | Guns N' Roses | ingles
+1986 | Walk Like an Egyptian | The Bangles | ingles
 1987 | Never Gonna Give You Up | Rick Astley | ingles
 1987 | I Wanna Dance with Somebody | Whitney Houston | ingles
+1987 | Smooth Criminal | Michael Jackson | ingles
+1987 | Faith | George Michael | ingles
+1988 | Don't Worry, Be Happy | Bobby McFerrin | ingles
+1989 | Like a Prayer | Madonna | ingles
 1990 | Enjoy the Silence | Depeche Mode | ingles
 1990 | U Can't Touch This | MC Hammer | ingles
-1991 | Smells Like Teen Spirit | Nirvana | ingles
-1991 | Losing My Religion | R.E.M. | ingles
-1991 | Enter Sandman | Metallica | ingles
+1990 | Vogue | Madonna | ingles
+1990 | Nothing Compares 2 U | Sinéad O'Connor | ingles
+1991 | Black or White | Michael Jackson | ingles
 1992 | I Will Always Love You | Whitney Houston | ingles
+1992 | Rhythm Is a Dancer | Snap! | ingles
+1992 | All That She Wants | Ace of Base | ingles
 1993 | What Is Love | Haddaway | ingles
 1993 | The Rhythm of the Night | Corona | ingles
-1994 | Zombie | The Cranberries | ingles
-1995 | Wonderwall | Oasis | ingles
+1994 | All I Want for Christmas Is You | Mariah Carey | ingles
+1995 | Gangsta's Paradise | Coolio | ingles
 1996 | Wannabe | Spice Girls | ingles
 1997 | Barbie Girl | Aqua | ingles
 1997 | My Heart Will Go On | Céline Dion | ingles
 1997 | Everybody (Backstreet's Back) | Backstreet Boys | ingles
+1997 | Torn | Natalie Imbruglia | ingles
+1997 | MMMBop | Hanson | ingles
 1998 | ...Baby One More Time | Britney Spears | ingles
 1998 | Believe | Cher | ingles
 1999 | I Want It That Way | Backstreet Boys | ingles
 1999 | Mambo No. 5 | Lou Bega | ingles
-1999 | Smooth | Santana, Rob Thomas | ingles
+1999 | Genie in a Bottle | Christina Aguilera | ingles
+1999 | No Scrubs | TLC | ingles
 2000 | Bye Bye Bye | *NSYNC | ingles
-2000 | In the End | Linkin Park | ingles
+2000 | Oops!... I Did It Again | Britney Spears | ingles
+2001 | Can't Get You Out of My Head | Kylie Minogue | ingles
+2001 | Whenever, Wherever | Shakira | ingles
 2002 | Lose Yourself | Eminem | ingles
+2002 | Complicated | Avril Lavigne | ingles
 2003 | Hey Ya! | OutKast | ingles
 2003 | Crazy in Love | Beyoncé, JAY-Z | ingles
-2003 | Mr. Brightside | The Killers | ingles
 2003 | Toxic | Britney Spears | ingles
+2003 | Where Is the Love? | The Black Eyed Peas | ingles
+2003 | In da Club | 50 Cent | ingles
 2004 | Yeah! | Usher, Lil Jon, Ludacris | ingles
+2005 | Hung Up | Madonna | ingles
 2006 | Rehab | Amy Winehouse | ingles
 2006 | Hips Don't Lie | Shakira, Wyclef Jean | ingles
+2006 | SexyBack | Justin Timberlake | ingles
+2006 | Crazy | Gnarls Barkley | ingles
 2007 | Umbrella | Rihanna, JAY-Z | ingles
-2008 | Viva la Vida | Coldplay | ingles
+2007 | Girlfriend | Avril Lavigne | ingles
 2008 | Poker Face | Lady Gaga | ingles
+2008 | I Kissed a Girl | Katy Perry | ingles
+2008 | Single Ladies (Put a Ring on It) | Beyoncé | ingles
 2009 | I Gotta Feeling | The Black Eyed Peas | ingles
 2009 | Bad Romance | Lady Gaga | ingles
+2009 | TiK ToK | Kesha | ingles
 2010 | Rolling in the Deep | Adele | ingles
 2010 | Baby | Justin Bieber, Ludacris | ingles
+2010 | Firework | Katy Perry | ingles
 2011 | Party Rock Anthem | LMFAO | ingles
+2011 | Someone Like You | Adele | ingles
+2011 | Moves Like Jagger | Maroon 5 | ingles
+2011 | We Found Love | Rihanna | ingles
+2011 | Somebody That I Used to Know | Gotye | ingles
 2012 | Gangnam Style | PSY | ingles
 2013 | Wake Me Up | Avicii | ingles
 2013 | Get Lucky | Daft Punk, Pharrell Williams | ingles
 2013 | Happy | Pharrell Williams | ingles
+2013 | Roar | Katy Perry | ingles
 2014 | Uptown Funk | Mark Ronson, Bruno Mars | ingles
 2014 | Shake It Off | Taylor Swift | ingles
+2014 | Thinking Out Loud | Ed Sheeran | ingles
 2015 | Hello | Adele | ingles
+2015 | Sorry | Justin Bieber | ingles
+2016 | Closer | The Chainsmokers | ingles
+2016 | Can't Stop the Feeling! | Justin Timberlake | ingles
 2017 | Shape of You | Ed Sheeran | ingles
+2017 | Havana | Camila Cabello | ingles
 2019 | Blinding Lights | The Weeknd | ingles
 2019 | bad guy | Billie Eilish | ingles
+2019 | Watermelon Sugar | Harry Styles | ingles
 2020 | Levitating | Dua Lipa | ingles
+2021 | good 4 u | Olivia Rodrigo | ingles
 2022 | As It Was | Harry Styles | ingles
+2022 | Anti-Hero | Taylor Swift | ingles
 2023 | Flowers | Miley Cyrus | ingles
 2024 | Espresso | Sabrina Carpenter | ingles
 2024 | APT. | ROSÉ, Bruno Mars | ingles
+2024 | Birds of a Feather | Billie Eilish | ingles
+2024 | Die With a Smile | Lady Gaga, Bruno Mars | ingles

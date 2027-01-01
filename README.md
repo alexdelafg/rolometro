@@ -21,7 +21,7 @@ Juego de fiesta para celulares: suenan 15 segundos de una rola y la acomodas por
 
 ## Canciones
 
-Están en `canciones.txt`, una por renglón: `año | título | artista | categoría`. El año es el del lanzamiento original.
+Están en `canciones.txt`, una por renglón: `año | título | artista | categoría`. El año es el del lanzamiento original. En el juego se elige la mezcla (más rock y pop en inglés, parejo o más en español), los géneros y la década, también a media partida.
 
 ## Correrlo
 

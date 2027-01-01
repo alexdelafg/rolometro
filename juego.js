@@ -10,13 +10,24 @@ const FICHAS_INICIO = 2;
 const FICHAS_MAX = 5;
 const COSTO_CARTA = 3;
 
+// Cuántas veces sale cada género por vuelta; dentro de la vuelta van revueltos.
+const MEZCLAS = {
+  ingles: { clasico: 4, ingles: 4, rock: 2, pop: 1, baladas: 1, regional: 1, tropical: 1, urbano: 1 },
+  pareja: { clasico: 1, ingles: 1, rock: 1, pop: 1, baladas: 1, regional: 1, tropical: 1, urbano: 1 },
+  espanol: { clasico: 1, ingles: 1, rock: 2, pop: 2, baladas: 2, regional: 3, tropical: 2, urbano: 1 },
+};
+const MINIMO = 30;         // canciones que debe haber para jugar
+// Lo que se puede cambiar a media partida; aplica desde la rola que sigue de la que ya está lista.
+const EN_JUEGO = ['parte', 'mezcla', 'categorias', 'desde', 'hasta'];
+
 const AJUSTES = {
   modo: 'turnos',          // 'turnos' | 'todos'
   segundos: 15,            // cuánto suena cada rola
   parte: 'sorpresa',       // 'inicio' | 'sorpresa' (un punto al azar)
   meta: 10,                // cartas para ganar
   pensar: 40,              // segundos para acomodar después de que suena (0 = sin límite)
-  categorias: ['baladas', 'pop', 'rock', 'regional', 'tropical', 'urbano', 'ingles'],
+  mezcla: 'ingles',        // cuál de MEZCLAS
+  categorias: Object.keys(MEZCLAS.pareja),
   desde: 1950,
   hasta: 2030,
 };
@@ -52,6 +63,7 @@ class Juego {
     this.jugadores = [];
     this.sigN = 1;
     this.usadas = new Set();
+    this.vuelta = [];         // géneros que faltan de salir
     this.tiempos = { robo: 20000 };
     this.reiniciar();
   }
@@ -139,9 +151,20 @@ class Juego {
       if (!libres.length) libres = this.filtradas();
       this.usadas.clear();
     }
+    const genero = this.tocaGenero(new Set(libres.map(c => c.categoria)));
+    libres = libres.filter(c => c.categoria === genero);
     const c = libres[Math.floor(Math.random() * libres.length)];
     this.usadas.add(c);
     return c;
+  }
+
+  /** El género que sigue, sin repetir el anterior si se puede. */
+  tocaGenero(hay) {
+    this.vuelta = this.vuelta.filter(g => hay.has(g));
+    if (!this.vuelta.length) this.vuelta = revolver([...hay].flatMap(g => Array(MEZCLAS[this.ajustes.mezcla][g]).fill(g)));
+    const i = Math.max(0, this.vuelta.findIndex(g => g !== this.ultimoGenero));
+    [this.ultimoGenero] = this.vuelta.splice(i, 1);
+    return this.ultimoGenero;
   }
 
   async buscarPista() {
@@ -167,18 +190,21 @@ class Juego {
 
   // ---------- partida ----------
   configurar(a) {
-    // A media partida solo se puede cambiar en qué parte empieza la rola; aplica desde la siguiente.
-    if (this.fase !== 'sala' && Object.keys(a).some(k => k in AJUSTES && k !== 'parte')) throw new Error('Ese ajuste se cambia antes de empezar.');
+    const enSala = this.fase === 'sala';
+    if (!enSala && Object.keys(a).some(k => k in AJUSTES && !EN_JUEGO.includes(k))) throw new Error('Ese ajuste se cambia antes de empezar.');
     const n = structuredClone(this.ajustes);
     const entero = (v, min, max, d) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, Math.round(+v))) : d);
     if (['turnos', 'todos'].includes(a.modo)) n.modo = a.modo;
     if (['inicio', 'sorpresa'].includes(a.parte)) n.parte = a.parte;
+    if (Object.keys(MEZCLAS).includes(a.mezcla)) n.mezcla = a.mezcla;
     if ('segundos' in a) n.segundos = entero(a.segundos, 5, 30, 15);
     if ('meta' in a) n.meta = entero(a.meta, 3, 20, 10);
     if ('pensar' in a) n.pensar = entero(a.pensar, 0, 180, 40);
     if ('desde' in a) n.desde = entero(a.desde, 1900, 2100, 1950);
     if ('hasta' in a) n.hasta = entero(a.hasta, 1900, 2100, 2030);
     if (Array.isArray(a.categorias)) n.categorias = a.categorias.filter(c => AJUSTES.categorias.includes(c));
+    if (!enSala && this.filtradas(n).length < MINIMO) throw new Error('Quedarían muy pocas canciones. Deja más géneros o años.');
+    if (n.mezcla !== this.ajustes.mezcla) this.vuelta = [];
     this.ajustes = n;
     this.avisar();
   }
@@ -186,7 +212,7 @@ class Juego {
   empezar() {
     if (this.fase !== 'sala' && this.fase !== 'final') return;
     if (!this.jugadores.length) throw new Error('Falta que alguien entre con su celular.');
-    if (this.filtradas().length < 30) throw new Error('Hay muy pocas canciones con esos filtros. Abre más géneros o años.');
+    if (this.filtradas().length < MINIMO) throw new Error('Hay muy pocas canciones con esos filtros. Abre más géneros o años.');
     this.reiniciar();
     this.jugadores = revolver(this.jugadores);
     for (const j of this.jugadores) { j.fichas = FICHAS_INICIO; j.linea = []; }

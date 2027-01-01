@@ -69,6 +69,19 @@ const fija = (g, anio) => { g.pista.cancion = { anio, titulo: 'Zafiro', artista:
   clearTimeout(g.reloj);
 
   // A media partida solo cambia en qué parte empieza la rola
+  // la mezcla: cada vuelta trae los géneros en su proporción, y se puede cambiar a media partida
+  const GEN = ['baladas', 'pop', 'rock', 'regional', 'tropical', 'urbano', 'clasico', 'ingles'];
+  const surtido = Array.from({ length: 800 }, (_, i) => ({ anio: 1950 + i % 70, titulo: 'Tema ' + i, artista: 'Banda ' + i, categoria: GEN[i % 8] }));
+  const m = new Juego(surtido, sonido, () => {});
+  const cuenta = n => { const c = {}; for (let i = 0; i < n; i++) { const x = m.sacar().categoria; c[x] = (c[x] || 0) + 1; } return c; };
+  let c = cuenta(15); assert.equal(c.clasico + c.ingles, 8); assert.equal(c.regional, 1);
+  m.configurar({ mezcla: 'pareja' }); c = cuenta(16); for (const x of GEN) assert.equal(c[x], 2);
+  m.configurar({ categorias: ['clasico', 'ingles'] }); c = cuenta(20); assert.equal(c.clasico + c.ingles, 20);
+  m.configurar({ categorias: ['clasico'] }); assert.equal(cuenta(120).clasico, 120);   // con un solo género y más allá del mazo
+  m.fase = 'listo'; m.configurar({ mezcla: 'espanol', desde: 1960, categorias: GEN }); assert.equal(m.ajustes.mezcla, 'espanol');
+  assert.throws(() => m.configurar({ categorias: [] })); assert.equal(m.ajustes.categorias.length, 8);
+  m.configurar({ mezcla: 'constructor' }); assert.equal(m.ajustes.mezcla, 'espanol');
+
   g = nuevo(2); g.configurar({ parte: 'inicio' }); assert.equal(g.ajustes.parte, 'inicio'); assert.equal(g.fase, 'listo');
   assert.throws(() => g.configurar({ meta: 3 })); assert.equal(g.ajustes.meta, 5);
 

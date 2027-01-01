@@ -73,7 +73,7 @@ function dichoJugada(x, nombre) {
 }
 
 // ---------- anfitrión ----------
-const GENEROS = { baladas: 'Baladas', pop: 'Pop', rock: 'Rock', regional: 'Regional', tropical: 'Cumbia y salsa', urbano: 'Reggaetón', ingles: 'En inglés' };
+const GENEROS = { clasico: 'Rock en inglés', ingles: 'Pop en inglés', rock: 'Rock en español', pop: 'Pop en español', baladas: 'Baladas', regional: 'Regional', tropical: 'Cumbia y salsa', urbano: 'Reggaetón' };
 const seg = (campo, actual, pares) => `<div class="seg">${pares.map(([v, t]) => `<button data-campo="${campo}" data-valor="${v}" class="${String(actual) === String(v) ? 'on' : ''}" aria-pressed="${String(actual) === String(v)}">${t}</button>`).join('')}</div>`;
 const plegable = (k, titulo, h, abierto = false) => `<details data-det="${k}" ${abiertos[k] ?? abierto ? 'open' : ''}><summary>${titulo}</summary>${h}</details>`;
 
@@ -112,6 +112,14 @@ function panelMusica() {
   return `<div class="panel"><h2>Música</h2>${fuentes}${h}</div>`;
 }
 
+/** Qué canciones salen: se puede cambiar antes de empezar y a media partida. */
+function opcionesMusica() {
+  const a = e.ajustes;
+  return `<span>Mezcla</span>${seg('mezcla', a.mezcla, [['ingles', 'Más rock y pop en inglés'], ['pareja', 'De todo parejo'], ['espanol', 'Más en español']])}
+    <span>Géneros</span><div class="seg">${Object.entries(GENEROS).map(([k, t]) => `<button data-genero="${k}" class="${a.categorias.includes(k) ? 'on' : ''}" aria-pressed="${a.categorias.includes(k)}">${t}</button>`).join('')}</div>
+    <span>Canciones a partir de</span>${seg('desde', a.desde, [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map(d => [d, d]))}`;
+}
+
 function panelReglas() {
   const a = e.ajustes;
   return `<div class="panel"><h2>Reglas</h2><div class="opciones">
@@ -120,8 +128,7 @@ function panelReglas() {
     <span>Gana con</span>${seg('meta', a.meta, [[5, '5 cartas'], [7, '7'], [10, '10']])}
     <span>Tiempo para pensar</span>${seg('pensar', a.pensar, [[20, '20 s'], [40, '40 s'], [60, '60 s'], [0, 'Sin límite']])}
     ${e.fuente === 'spotify' ? `<span>Empieza desde</span>${seg('parte', a.parte, [['sorpresa', 'Una parte sorpresa'], ['inicio', 'El principio']])}` : ''}
-    <span>Géneros</span><div class="seg">${Object.entries(GENEROS).map(([k, t]) => `<button data-genero="${k}" class="${a.categorias.includes(k) ? 'on' : ''}" aria-pressed="${a.categorias.includes(k)}">${t}</button>`).join('')}</div>
-    <span>Canciones a partir de</span>${seg('desde', a.desde, [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map(d => [d, d]))}
+    ${opcionesMusica()}
     </div><p class="nota" style="margin-top:12px">${e.mazo} canciones en el mazo</p></div>`;
 }
 
@@ -135,6 +142,7 @@ function panelControl(activo) {
     b('compartir', 'Invitar a alguien'), b('terminar', 'Terminar partida'),
   ].filter(Boolean).join('');
   return plegable('control', 'Controles de la partida', `<div class="fila">${botones}</div>${e.fuente === 'spotify' && e.fase !== 'final' ? `<p style="margin:14px 0 6px"><strong>La siguiente rola empieza desde</strong></p>${seg('parte', e.ajustes.parte, [['sorpresa', 'Una parte sorpresa'], ['inicio', 'El principio']])}` : ''}${e.fase === 'listo' && e.fuente === 'spotify' && !e.error ? panelBocina() : ''}
+    ${e.fase === 'final' ? '' : `<p style="margin:14px 0 6px"><strong>Qué canciones salen</strong></p><div class="opciones">${opcionesMusica()}</div><p class="nota" style="margin:8px 0 14px">${e.mazo} canciones en el mazo. La que sigue ya está lista: el cambio se nota en la otra.</p>`}
     <ul class="ajustar">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span><b>${esc(j.nombre)}</b><span>${plural(j.fichas, 'ficha', 'fichas')}</span><button data-ficha="-1" data-n="${j.n}" aria-label="Quitar ficha a ${esc(j.nombre)}">−</button><button data-ficha="1" data-n="${j.n}" aria-label="Dar ficha a ${esc(j.nombre)}">+</button>${j.n === e.yo ? '' : `<button data-quitar="${j.n}" aria-label="Sacar a ${esc(j.nombre)}">✕</button>`}</li>`).join('')}</ul>`);
 }
 
