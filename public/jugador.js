@@ -118,7 +118,7 @@ function panelReglas() {
     <span>Suena</span>${seg('segundos', a.segundos, [[10, '10 s'], [15, '15 s'], [20, '20 s']])}
     <span>Gana con</span>${seg('meta', a.meta, [[5, '5 cartas'], [7, '7'], [10, '10']])}
     <span>Tiempo para pensar</span>${seg('pensar', a.pensar, [[20, '20 s'], [40, '40 s'], [60, '60 s'], [0, 'Sin límite']])}
-    ${e.fuente === 'spotify' ? `<span>Empieza desde</span>${seg('parte', a.parte, [['inicio', 'El principio'], ['sorpresa', 'Una parte sorpresa']])}` : ''}
+    ${e.fuente === 'spotify' ? `<span>Empieza desde</span>${seg('parte', a.parte, [['sorpresa', 'Una parte sorpresa'], ['inicio', 'El principio']])}` : ''}
     <span>Géneros</span><div class="seg">${Object.entries(GENEROS).map(([k, t]) => `<button data-genero="${k}" class="${a.categorias.includes(k) ? 'on' : ''}" aria-pressed="${a.categorias.includes(k)}">${t}</button>`).join('')}</div>
     <span>Canciones a partir de</span>${seg('desde', a.desde, [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map(d => [d, d]))}
     </div><p class="nota" style="margin-top:12px">${e.mazo} canciones en el mazo</p></div>`;

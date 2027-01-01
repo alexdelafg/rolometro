@@ -13,7 +13,7 @@ const COSTO_CARTA = 3;
 const AJUSTES = {
   modo: 'turnos',          // 'turnos' | 'todos'
   segundos: 15,            // cuánto suena cada rola
-  parte: 'inicio',         // 'inicio' | 'sorpresa'
+  parte: 'sorpresa',       // 'inicio' | 'sorpresa' (un punto al azar)
   meta: 10,                // cartas para ganar
   pensar: 40,              // segundos para acomodar después de que suena (0 = sin límite)
   categorias: ['baladas', 'pop', 'rock', 'regional', 'tropical', 'urbano', 'ingles'],
