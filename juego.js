@@ -16,9 +16,11 @@ const MEZCLAS = {
   ingles: { clasico: 6, ingles: 4, hiphop: 3, disco: 2, country: 1, rock: 1, pop: 1, baladas: 1, boleros: 1, regional: 1, tropical: 1, urbano: 1 },
   espanol: { clasico: 1, ingles: 1, hiphop: 1, disco: 1, country: 1, rock: 3, pop: 3, baladas: 3, boleros: 2, regional: 3, tropical: 2, urbano: 2 },
 };
+const MINIS = ['pajarito', 'carritos', 'pinata', 'topos', 'memorama'];
+const MINI = { espera: 6000, dura: 25000, gracia: 4000 };   // cuenta regresiva, juego y margen para que lleguen los puntos
 const MINIMO = 30;         // canciones que debe haber para jugar
 // Lo que se puede cambiar a media partida; aplica desde la rola que sigue de la que ya está lista.
-const EN_JUEGO = ['parte', 'mezcla', 'categorias', 'desde', 'hasta'];
+const EN_JUEGO = ['parte', 'mezcla', 'categorias', 'desde', 'hasta', 'mini'];
 
 const AJUSTES = {
   modo: 'turnos',          // 'turnos' | 'todos'
@@ -30,6 +32,7 @@ const AJUSTES = {
   categorias: Object.keys(MEZCLAS.surtida),
   desde: 1950,
   hasta: 2030,
+  mini: 3,                 // un minijuego cada tantas rolas (0 = nunca)
 };
 
 const revolver = lista => {
@@ -64,6 +67,7 @@ class Juego {
     this.sigN = 1;
     this.usadas = new Set();
     this.vuelta = [];         // géneros que faltan de salir
+    this.colaMinis = [];
     this.tiempos = { robo: 20000 };
     this.reiniciar();
   }
@@ -80,6 +84,9 @@ class Juego {
     this.ganadores = [];
     this.suena = null;
     this.limite = null;
+    clearTimeout(this.avisoMini);
+    this.avisoMini = null;
+    this.mini = null;
     this.intento = 0;         // cambia cada vez que se pide audio; descarta respuestas viejas
     this.limpiarRonda();
   }
@@ -205,6 +212,7 @@ class Juego {
     if ('meta' in a) n.meta = entero(a.meta, 3, 20, 10);
     if ('pensar' in a) n.pensar = entero(a.pensar, 0, 180, 40);
     if ('desde' in a) n.desde = entero(a.desde, 1900, 2100, 1950);
+    if ('mini' in a) n.mini = [0, 3, 5, 8].includes(+a.mini) ? +a.mini : 3;
     if ('hasta' in a) n.hasta = entero(a.hasta, 1900, 2100, 2030);
     if (Array.isArray(a.categorias)) n.categorias = a.categorias.filter(c => AJUSTES.categorias.includes(c));
     if (!enSala && this.filtradas(n).length < MINIMO) throw new Error('Quedarían muy pocas canciones. Deja más géneros o años.');
@@ -238,7 +246,7 @@ class Juego {
       if (!this.jugadores.some(j => j.conectado)) break;
       this.turno = (this.turno + 1) % this.jugadores.length;
     }
-    Object.assign(this, { fase: 'listo', pista: null, resultado: null, error: null, suena: null, limite: null });
+    Object.assign(this, { fase: 'listo', pista: null, resultado: null, error: null, suena: null, limite: null, mini: null });
     this.avisar();
   }
 
@@ -421,9 +429,16 @@ class Juego {
   }
 
   siguiente() {
+    if (this.fase === 'mini') {
+      if (!this.mini.fin) return;
+      // Uno pedido a mano no gasta el turno de nadie.
+      if (!this.mini.manual) return this.nuevoTurno();
+      Object.assign(this, { fase: 'listo', mini: null });
+      return this.avisar();
+    }
     if (this.fase !== 'revelar') return;
     const llegaron = this.jugadores.filter(j => j.linea.length >= this.ajustes.meta);
-    if (!llegaron.length) return this.nuevoTurno();
+    if (!llegaron.length) return this.tocaMini() ? this.empezarMini() : this.nuevoTurno();
     // Empate en "todos a la vez": más cartas, luego más fichas; si siguen iguales, ganan ambos.
     const puntos = j => j.linea.length * 100 + j.fichas;
     const max = Math.max(...llegaron.map(puntos));
@@ -459,7 +474,63 @@ class Juego {
     this.avisar();
   }
 
-  saltar() { if (['listo', 'cargando', 'adivina', 'robo'].includes(this.fase)) this.nuevoTurno(); }
+  saltar() {
+    if (this.fase === 'mini') { this.mini.fin = true; clearTimeout(this.reloj); return this.siguiente(); }
+    if (['listo', 'cargando', 'adivina', 'robo'].includes(this.fase)) this.nuevoTurno();
+  }
+
+  // ---------- minijuegos ----------
+  tocaMini() {
+    return this.ajustes.mini > 0 && this.ronda % this.ajustes.mini === 0 && this.jugadores.filter(j => j.conectado).length > 1;
+  }
+
+  empezarMini(manual = false) {
+    if (manual && this.fase !== 'listo') throw new Error('El minijuego se pone entre rola y rola.');
+    clearTimeout(this.reloj);
+    this.sonido.callar();
+    if (!this.colaMinis.length) this.colaMinis = revolver(MINIS);
+    const ahora = Date.now();
+    this.mini = {
+      id: this.sigMini = (this.sigMini || 0) + 1, cual: this.colaMinis.pop(), manual,
+      premio: Math.random() < 0.35 ? 'robo' : 'ficha',   // robo: la ficha se le quita a quien va ganando
+      empieza: ahora + MINI.espera, termina: ahora + MINI.espera + MINI.dura,
+      semilla: randomBytes(4).readUInt32BE(0), puntos: new Map(), fin: false, ganadores: [], robado: null,
+    };
+    Object.assign(this, { fase: 'mini', resultado: null, suena: null, error: null, limite: this.mini.termina });
+    this.reloj = setTimeout(() => this.cerrarMini(), MINI.espera + MINI.dura + MINI.gracia);
+    this.avisar();
+  }
+
+  /** Cada celular va mandando cuánto lleva; `fin` cuando ya acabó. */
+  puntuar(j, p, fin) {
+    const m = this.mini;
+    if (this.fase !== 'mini' || m.fin || Date.now() < m.empieza - 1000) return;
+    const x = m.puntos.get(j.n) || { p: 0, fin: false };
+    if (x.fin) return;
+    x.p = Math.min(999, Math.max(0, Math.round(+p) || 0));
+    x.fin = !!fin;
+    m.puntos.set(j.n, x);
+    if (this.jugadores.every(q => !q.conectado || m.puntos.get(q.n)?.fin)) return this.cerrarMini();
+    // La tele va mostrando cómo van, sin saturar a nadie.
+    this.avisoMini ||= setTimeout(() => { this.avisoMini = null; this.avisar(); }, 700);
+  }
+
+  cerrarMini() {
+    const m = this.mini;
+    if (this.fase !== 'mini' || m.fin) return;
+    clearTimeout(this.reloj);
+    m.fin = true;
+    this.limite = null;
+    const de = j => m.puntos.get(j.n)?.p || 0, max = Math.max(0, ...this.jugadores.map(de));
+    const ganan = max > 0 ? this.jugadores.filter(j => de(j) === max) : [];
+    m.ganadores = ganan.map(j => j.n);
+    if (ganan.length === 1 && m.premio === 'robo') {
+      const lider = this.jugadores.filter(j => j !== ganan[0] && j.fichas > 0).sort((a, b) => b.linea.length - a.linea.length || b.fichas - a.fichas)[0];
+      if (lider) { lider.fichas--; m.robado = lider.n; }
+    }
+    for (const g of ganan) g.fichas = Math.min(FICHAS_MAX, g.fichas + 1);
+    this.avisar();
+  }
 
   terminar() {
     this.sonido.callar();
@@ -481,6 +552,12 @@ class Juego {
       limite: this.limite ? Math.max(0, this.limite - ahora) : null,
       robos: this.robos,
       resultado: this.resultado, ganadores: this.ganadores,
+      mini: this.fase === 'mini' ? {
+        id: this.mini.id, cual: this.mini.cual, premio: this.mini.premio, semilla: this.mini.semilla, fin: this.mini.fin,
+        espera: Math.max(0, this.mini.empieza - ahora), resta: Math.max(0, this.mini.termina - ahora),
+        ganadores: this.mini.ganadores, robado: this.mini.robado,
+        puntos: this.jugadores.map(j => ({ n: j.n, p: this.mini.puntos.get(j.n)?.p || 0 })),
+      } : null,
       costoCarta: COSTO_CARTA, fichasMax: FICHAS_MAX,
       mazo: esAnfitrion ? this.filtradas().length : undefined,
       jugadores: this.jugadores.map(j => ({

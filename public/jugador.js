@@ -116,6 +116,7 @@ function panelMusica() {
 function opcionesMusica() {
   const a = e.ajustes;
   return `<span>Mezcla</span>${seg('mezcla', a.mezcla, [['surtida', 'De todo'], ['ingles', 'Más en inglés'], ['espanol', 'Más en español']])}
+    <span>Minijuegos</span>${seg('mini', a.mini, [[3, 'Cada 3 rolas'], [5, 'Cada 5'], [8, 'Cada 8'], [0, 'Nunca']])}
     <span>Géneros</span><div class="seg">${Object.entries(GENEROS).map(([k, t]) => `<button data-genero="${k}" class="${a.categorias.includes(k) ? 'on' : ''}" aria-pressed="${a.categorias.includes(k)}">${t}</button>`).join('')}</div>
     <span>Canciones a partir de</span>${seg('desde', a.desde, [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map(d => [d, d]))}`;
 }
@@ -137,6 +138,8 @@ function panelControl(activo) {
   const botones = [
     e.fase === 'listo' && activo && activo.n !== e.yo && b('poner', `Poner la rola por ${esc(activo.nombre)}`),
     e.fase === 'listo' && e.fuente === 'spotify' && !e.error && b('muestras', 'Cambiar a muestras gratis'),
+    e.fase === 'listo' && b('minijuego', 'Minijuego ahora'),
+    e.fase === 'mini' && !e.mini.fin && b('saltar', 'Saltar el minijuego'),
     e.fase === 'adivina' && b('repetir', 'Repetir gratis') + b('otra', 'Cambiar de rola gratis'),
     activo && ['listo', 'cargando', 'adivina', 'robo'].includes(e.fase) && b('saltar', `Saltar a ${esc(activo.nombre)}`),
     b('compartir', 'Invitar a alguien'), b('terminar', 'Terminar partida'),
@@ -186,6 +189,7 @@ function pintar(nuevo) {
   const yo = e.jugadores.find(j => j.n === e.yo);
   if (!yo) return olvidar('Ya no estás en la partida.');
   recordarCara(yo);
+  atenderMini();
   const mando = e.anfitrion === e.yo, jefe = e.jugadores.find(j => j.n === e.anfitrion);
   if (mando && e.fuente === 'spotify' && e.spotify?.conectado) prepararSpotify();
   const clave = `${e.ronda}|${e.fase === 'adivina' ? 'a' : e.fase === 'robo' ? 'r' : 'x'}`;
@@ -273,6 +277,15 @@ function pintar(nuevo) {
       <ul class="jugadas">${r.jugadas.map(x => `<li>${caraDe(x.n)}${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
     abajo = `${linea(yo.linea, undefined, gane ? gane.pos : -1)}<div style="margin-top:12px">${comprar}</div>`;
     if (meToca || mando || !activo.conectado) pie = `<div><button class="boton" data-a="siguiente">${e.jugadores.some(j => j.linea.length >= e.ajustes.meta) ? 'Ver quién ganó' : 'Siguiente'}</button></div>`;
+
+  } else if (e.fase === 'mini') {
+    const m = e.mini, [nombreMini, ayuda] = MINIS[m.cual];
+    if (m.fin) {
+      const [titulo, detalle] = resultadoMini();
+      arriba = `<h1>${m.ganadores.includes(yo.n) ? (m.ganadores.length > 1 ? '¡Empataste!' : '¡Ganaste el minijuego!') : titulo}</h1><p style="margin-top:8px">${m.ganadores.includes(yo.n) && m.ganadores.length === 1 ? (m.robado ? `Le quitaste una ficha a ${esc(nombre(m.robado))}.` : 'Te llevas una ficha.') : detalle}</p>`;
+      if (meToca || mando || !activo.conectado) pie = '<div><button class="boton" data-a="siguiente">Seguir con la música</button></div>';
+    } else arriba = `<h1>Minijuego: ${nombreMini}</h1><p style="margin-top:8px">${ayuda} ${premioMini(m)}</p>`;
+    medio = tablaMini();
 
   } else if (e.fase === 'final') {
     const gano = e.ganadores.includes(yo.n);

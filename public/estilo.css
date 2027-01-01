@@ -146,6 +146,13 @@ details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weigh
 .centro { justify-content: center; } .boton input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; } .boton:focus-within { outline: 3px solid var(--ambar); outline-offset: 2px; }
 .zoom { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-weight: 700; } .zoom input { flex: 1; min-height: 44px; accent-color: #FFB020; }
 
+/* minijuegos */
+.mini { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 14; display: flex; flex-direction: column; align-items: center; background: #12030A; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .mini[hidden] { display: none; }
+.mini header { width: 100%; max-width: 420px; min-height: 54px; padding: 6px 16px; display: flex; align-items: center; gap: 12px; font-weight: 700; } .mini header strong { flex: 1; font: 400 1.7em Yellowtail, cursive; color: var(--ambar); }
+.mini .pts { min-width: 2.4em; text-align: center; padding: 2px 10px; border-radius: 8px; background: var(--papel); color: var(--tinta); font: 400 1.5em Limelight, Georgia, serif; } .mini canvas { display: block; touch-action: none; } .mini p { padding: 8px 16px; text-align: center; color: var(--suave); }
+.tabla-mini { list-style: none; padding: 0; display: grid; gap: 7px; } .tabla-mini li { display: flex; align-items: center; min-height: 50px; padding: 4px 14px 4px 8px; border-radius: 8px; background: var(--papel); color: var(--tinta); }
+.tabla-mini .cara { width: 40px; height: 40px; margin-right: 12px; } .tabla-mini b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tabla-mini .num { font-size: 1.6em; } .tabla-mini .gana { background: linear-gradient(#FFE08A, #FFB020); box-shadow: 0 0 18px #FFB020AA; }
+
 /* ---------- tele ----------
    Todo va en em y el em sale del tamaño de la pantalla (16:9 o lo que quepa), así se ve igual en cualquier tele.
    Sin gap en flex ni clamp(): las teles de antes de 2022 no los entienden. */
@@ -176,6 +183,7 @@ details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weigh
 .tele .cara { width: 1.9em; height: 1.9em; border-width: .14em; } .tele .gente .cara { width: 2.1em; height: 2.1em; margin: -.25em .5em -.25em -.35em; } .tele .jugadas .cara { margin-right: .5em; }
 .tele .cara.grande { width: 8.5em; height: 8.5em; margin: 0 .6em; } .tele .cara.enorme { width: 20em; height: 20em; margin: 0; border: .4em solid #E9EEF0; box-shadow: 0 0 0 .4em var(--c), 0 0 3em #FFB02088; }
 .marcador li { display: flex; align-items: center; } .marcador .cara { width: 2.7em; height: 2.7em; margin: 0 .6em 0 -.25em; border-color: #1D040A; } .marcador .datos { flex: 1; min-width: 0; } .muchos .datos { display: flex; align-items: center; } .marcador.muchos .cara { width: 1.6em; height: 1.6em; margin: 0 .45em 0 -.3em; }
+.tele .tabla-mini { width: 21em; flex: none; grid-gap: .45em; } .tele .tabla-mini li { min-height: 2.9em; padding: .15em .9em .15em .5em; font-size: 1.25em; border-radius: .4em; } .tele .tabla-mini .cara { width: 2.3em; height: 2.3em; margin-right: .7em; } .tele .tabla-mini.muchos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 27em; } .tele .tabla-mini.muchos li { font-size: 1em; min-height: 2.5em; } .dicho .premio { color: var(--ambar); font-weight: 700; } .dicho .caras { display: flex; }
 .tele .fichas i { width: 1.05em; height: 1.05em; margin-right: .25em; }
 .marcador.muchos { grid-gap: .3em; } .muchos li { display: flex; align-items: center; padding: 0 .6em; min-height: 2em; } .muchos .arriba { flex: 1; min-width: 0; } .muchos .nombre { font-size: 1em; } .muchos .num { font-size: 1.25em; } .muchos .abajo { margin-left: .6em; } .muchos .est { display: none; } .muchos .fichas i { width: .75em; height: .75em; margin-right: .1em; }
 .cinta { grid-column: 1 / -1; min-width: 0; } .cinta h2 { font-size: 1.7em; margin-bottom: .25em; }

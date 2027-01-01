@@ -38,6 +38,9 @@ function pintarMesa() {
     escena = marco(`<h1>¿De qué año es?</h1><p>${activo ? `${esc(activo.nombre)} la acomoda en su línea.` : `Ya confirmaron ${van} de ${e.jugadores.length}.`}</p><span data-limite></span>${falla}`);
   } else if (e.fase === 'robo') {
     escena = marco(`<h1>¿Alguien se la roba?</h1><p>Si crees que ${esc(activo.nombre)} falló, reta desde tu celular. Pueden retar todos.</p><span data-limite></span>`);
+  } else if (e.fase === 'mini') {
+    const m = e.mini, res = m.fin ? resultadoMini() : null;
+    escena = `<div class="dicho">${m.fin ? `<div class="caras">${m.ganadores.map(n => caraDe(n, 'grande')).join('')}</div><h1>${res[0]}</h1><p>${res[1]}</p>` : `<p>Minijuego · cada quien en su celular</p><h1>${MINIS[m.cual][0]}</h1><p>${MINIS[m.cual][1]}</p><p class="premio">${premioMini(m)}</p><span data-limite></span>`}</div>${tablaMini()}`;
   } else if (e.fase === 'revelar') {
     const r = e.resultado, g = r.ganoCarta;
     const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.some(x => x.n === g[0].n && x.bien && x.robo) ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;

@@ -130,6 +130,7 @@ const deJugador = {
     if (datos.length < 100 || datos.length > MAX_FOTO || datos.readUInt16BE(0) !== 0xFFD8) throw new Error('No pude guardar esa foto. Intenta con otra.');
     s.juego.retratar(j, datos);
   },
+  puntos: (s, j, d) => s.juego.puntuar(j, d.p, d.fin),
   estoy: () => {},
 };
 
@@ -141,6 +142,7 @@ const deAnfitrion = {
     s.juego.empezar();
   },
   otra: s => s.juego.cambiar(null),
+  minijuego: s => s.juego.empezarMini(true),
   saltar: s => s.juego.saltar(),
   terminar: s => s.juego.terminar(),
   ficha: (s, j, d) => s.juego.darFicha(d.n, d.d),

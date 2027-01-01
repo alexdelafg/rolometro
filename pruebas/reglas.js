@@ -30,7 +30,7 @@ const sonido = { preparar: async () => ({}), tocar: async (p, ms) => ms, callar(
 const nuevo = (n, a = {}) => {
   const g = new Juego(canciones, sonido, () => {});
   for (let i = 0; i < n; i++) g.entrar('J' + i).conectado = true;
-  g.configurar({ meta: 5, ...a });
+  g.configurar({ meta: 5, mini: 0, ...a });
   g.empezar();
   return g;
 };
@@ -85,6 +85,30 @@ const fija = (g, anio) => { g.pista.cancion = { anio, titulo: 'Zafiro', artista:
 
   g = nuevo(2); g.configurar({ parte: 'inicio' }); assert.equal(g.ajustes.parte, 'inicio'); assert.equal(g.fase, 'listo');
   assert.throws(() => g.configurar({ meta: 3 })); assert.equal(g.ajustes.meta, 5);
+
+  // Minijuego cada 3 rolas: gana la ficha quien hace más puntos; con "robo" se la quita a quien va ganando
+  g = nuevo(3, { mini: 3 }); assert.equal(g.ajustes.mini, 3);
+  const ronda = async () => { await g.poner(); fija(g, 1900); g.confirmar(g.activo, { lugar: 0 }); for (const j of g.jugadores) g.paso(j); assert.equal(g.fase, 'revelar'); g.siguiente(); };
+  await ronda(); assert.equal(g.fase, 'listo'); await ronda(); assert.equal(g.fase, 'listo'); await ronda(); assert.equal(g.fase, 'mini');
+  let [x, y, z] = g.jugadores; for (const j of g.jugadores) j.fichas = 2;
+  assert(!JSON.stringify(g.vista(x)).includes('"manual"')); assert.equal(g.vista(x).mini.puntos.length, 3);
+  g.mini.empieza = Date.now(); g.mini.premio = 'ficha';
+  g.siguiente(); assert.equal(g.fase, 'mini');   // no se puede brincar mientras se juega
+  g.puntuar(x, 4, false); g.puntuar(y, 9, true); g.puntuar(y, 50, true); g.puntuar(x, 7, true); assert.equal(g.mini.fin, false);
+  g.puntuar(z, -3, true); assert.equal(g.mini.fin, true); assert.deepEqual(g.mini.ganadores, [y.n]); assert.deepEqual([x.fichas, y.fichas, z.fichas], [2, 3, 2]);
+  const t0 = g.turno; g.siguiente(); assert.equal(g.fase, 'listo'); assert.equal(g.turno, (t0 + 1) % 3); assert.equal(g.vista(x).mini, null);
+  // a mano, con robo: no gasta turno y la ficha sale de quien lleva más cartas
+  g.empezarMini(true); [x, y, z] = g.jugadores; g.mini.empieza = Date.now(); g.mini.premio = 'robo'; z.linea.push({ anio: 2000 }, { anio: 2001 });
+  const antes = [x.fichas, y.fichas, z.fichas]; g.puntuar(x, 5, true); g.puntuar(y, 1, true); g.puntuar(z, 0, true);
+  assert.equal(g.mini.robado, z.n); assert.deepEqual([x.fichas, y.fichas, z.fichas], [antes[0] + 1, antes[1], antes[2] - 1]);
+  const t1 = g.turno, r1 = g.ronda; g.siguiente(); assert.equal(g.fase, 'listo'); assert.equal(g.turno, t1); assert.equal(g.ronda, r1);
+  // empate: ficha para los dos; nadie hizo puntos: nadie gana; y se cierra solo si alguien no reporta
+  g.empezarMini(true); g.mini.empieza = Date.now(); g.mini.premio = 'robo'; for (const j of g.jugadores) j.fichas = 1;
+  g.puntuar(x, 6, true); g.puntuar(y, 6, true); g.cerrarMini(); assert.deepEqual(g.mini.ganadores.sort(), [x.n, y.n].sort()); assert.deepEqual([x.fichas, y.fichas, z.fichas], [2, 2, 1]); g.siguiente();
+  g.empezarMini(true); g.cerrarMini(); assert.deepEqual(g.mini.ganadores, []); g.siguiente(); assert.equal(g.fase, 'listo');
+  g.empezarMini(true); g.saltar(); assert.equal(g.fase, 'listo'); assert.throws(() => { g.fase = 'adivina'; g.empezarMini(true); }); g.fase = 'listo';
+  g.configurar({ mini: 0 }); assert.equal(g.tocaMini(), false); g.configurar({ mini: 4 }); assert.equal(g.ajustes.mini, 3);
+  clearTimeout(g.reloj);
 
   // Partida completa por turnos, jugando al azar
   g = nuevo(4);

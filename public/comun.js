@@ -136,3 +136,24 @@ const teclas = codigo => `<span class="codigo">${[...codigo].map(l => `<i>${l}</
 const juntar = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`;
 /** La cara de un jugador: su selfie hecha dibujo o su monito. */
 const cara = (j, clase) => `<span class="cara ${clase || ''}" style="--c:${j.color}">${j.foto ? `<img src="/cara?sala=${e.sala}&v=${j.foto}" alt="">` : `<svg viewBox="0 0 300 300" aria-hidden="true">${monito(j.n, j.color)}</svg>`}</span>`;
+
+// ---------- minijuegos: nombre y cómo se juega ----------
+const MINIS = {
+  pajarito: ['Pajarito', 'Toca la pantalla para aletear y pasa entre los tubos.'],
+  carritos: ['Carritos', 'Toca a la izquierda o a la derecha para cambiar de carril.'],
+  pinata: ['Piñata', '¡Dale, dale, dale! Pégale a la piñata todas las veces que puedas.'],
+  topos: ['Topos', 'Pégale a los topos. Si le pegas a una bomba, pierdes 2.'],
+  memorama: ['Memorama', 'Voltea dos cartas iguales para hacer pares.'],
+};
+const premioMini = m => m.premio === 'robo' ? 'Quien gane le quita una ficha a quien va ganando la partida.' : 'Quien gane se lleva una ficha.';
+/** La tabla del minijuego, de más a menos puntos. */
+function tablaMini() {
+  const m = e.mini, orden = m.puntos.slice().sort((a, b) => b.p - a.p);
+  return `<ol class="tabla-mini${orden.length > 6 ? ' muchos' : ''}">${orden.map(x => { const j = e.jugadores.find(q => q.n === x.n); return j ? `<li class="${m.fin && m.ganadores.indexOf(x.n) >= 0 ? 'gana' : ''}">${cara(j)}<b>${esc(j.nombre)}</b><span class="num">${x.p}</span></li>` : ''; }).join('')}</ol>`;
+}
+function resultadoMini() {
+  const m = e.mini, nom = n => esc((e.jugadores.find(j => j.n === n) || { nombre: 'Alguien' }).nombre);
+  if (!m.ganadores.length) return ['Nadie hizo puntos', 'La ficha se queda en la mesa.'];
+  const quienes = juntar(m.ganadores.map(nom));
+  return [`${m.ganadores.length > 1 ? 'Empate: ' : '¡Ganó '}${quienes}${m.ganadores.length > 1 ? '' : '!'}`, m.robado ? `Le quitó una ficha a ${nom(m.robado)}.` : m.ganadores.length > 1 ? 'Una ficha para cada quien.' : 'Se lleva una ficha.'];
+}
