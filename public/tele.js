@@ -31,18 +31,18 @@ function pintarMesa() {
     const van = e.jugadores.filter(j => j.confirmado).length;
     escena = marco(`<h1>¿De qué año es?</h1><p>${activo ? `${esc(activo.nombre)} la acomoda en su línea.` : `Ya confirmaron ${van} de ${e.jugadores.length}.`}</p><span data-limite></span>${falla}`);
   } else if (e.fase === 'robo') {
-    escena = marco(`<h1>¿Alguien se la roba?</h1><p>Si crees que ${esc(activo.nombre)} falló, apuesta una ficha desde tu celular.</p><span data-limite></span>`);
+    escena = marco(`<h1>¿Alguien se la roba?</h1><p>Si crees que ${esc(activo.nombre)} falló, reta desde tu celular. Pueden retar todos.</p><span data-limite></span>`);
   } else if (e.fase === 'revelar') {
     const r = e.resultado, g = r.ganoCarta;
-    const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.find(x => x.n === g[0].n && x.bien)?.robo ? `¡${nombre(g[0].n)} se la robó!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
+    const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.find(x => x.n === g[0].n && x.bien)?.robo ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
     escena = `<div class="carta-grande">${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}<div><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
       <div class="dicho"><h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
   } else {
-    escena = `<div class="dicho" style="justify-items:center;text-align:center;max-width:none"><p>La partida es de</p><h1 style="font-size:clamp(50px,8vw,170px)">${e.ganadores.map(nombre).join(' y ')}</h1></div>`;
+    escena = `<div class="dicho" style="justify-items:center;text-align:center;max-width:none"><p>La partida es de</p><h1 style="font-size:clamp(50px,8vw,170px)">${juntar(e.ganadores.map(nombre))}</h1></div>`;
   }
   pinta('escena', escena);
 
-  const estado = j => !j.conectado ? 'sin conexión' : e.fase === 'adivina' && !activo ? (j.confirmado ? 'listo' : 'pensando') : e.fase === 'robo' && j !== activo ? (e.robos.some(r => r.n === j.n) ? 'apostó' : j.paso || !j.fichas ? 'pasa' : 'decide') : '';
+  const estado = j => !j.conectado ? 'sin conexión' : e.fase === 'adivina' && !activo ? (j.confirmado ? 'listo' : 'pensando') : e.fase === 'robo' && j !== activo ? (e.robos.some(r => r.n === j.n) ? 'apostó' : j.paso ? 'pasa' : 'decide') : '';
   pinta('marcador', `<ul class="marcador">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}" style="--c:${j.color}">
     <div class="arriba"><span class="nombre">${esc(j.nombre)}</span><span class="num">${j.linea.length}<small> de ${a.meta}</small></span></div>
     <div class="abajo">${fichas(j.fichas, e.fichasMax)}<span class="est">${estado(j)}</span></div></li>`).join('')}</ul>`);
@@ -54,8 +54,8 @@ function pintarMesa() {
   const nueva = e.fase === 'revelar' ? e.resultado.ganoCarta.find(g => g.n === quien.n)?.pos ?? -1 : -1;
   const marca = i => {
     if (!['adivina', 'robo'].includes(e.fase)) return '';
-    const r = e.robos.find(x => x.lugar === i);
-    return (i === quien.lugar ? '<span class="marca-h">?</span>' : '') + (r ? `<span class="marca-h ladron">${nombre(r.n)}</span>` : '');
+    const r = e.robos.filter(x => x.lugar === i).map(x => nombre(x.n)).join(', ');
+    return (i === quien.lugar ? '<span class="marca-h">?</span>' : '') + (r ? `<span class="marca-h ladron">${r}</span>` : '');
   };
   pinta('cinta', `<h2>La línea de ${esc(quien.nombre)}</h2><div class="riel-h">${quien.linea.map((c, i) => `${marca(i)}<div class="carta${i === nueva ? ' nueva' : ''}"><span class="anio">${c.anio}</span><span>${esc(c.titulo)}<small>${esc(c.artista)}</small></span></div>`).join('')}${marca(quien.linea.length)}</div>`);
 }

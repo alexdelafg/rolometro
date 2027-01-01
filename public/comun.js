@@ -149,3 +149,6 @@ function conectar(ruta, alRecibir, extras = {}) {
 
 const qr = (url, clase = '') => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return `<div class="qr ${clase}">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; };
 const enlace = sala => `${location.origin}/?sala=${sala}`;
+
+/** "Ana, Beto y Caro" */
+const juntar = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`;

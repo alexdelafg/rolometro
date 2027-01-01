@@ -50,15 +50,16 @@ const fija = (g, anio) => { g.pista.cancion = { anio, titulo: 'Zafiro', artista:
   g.confirmar(a, { lugar: 0, titulo: 'zafiro', artista: 'fulanita' });
   assert.equal(g.fase, 'robo');
   assert.throws(() => g.robar(b, 0));
-  g.robar(b, 1); assert.throws(() => g.robar(d, 1)); g.paso(d);
+  d.fichas = 0; g.robar(b, 1); assert.equal(g.fase, 'robo', 'espera a quien no tiene fichas'); g.robar(d, 1);   // mismo lugar, sin fichas
   assert.equal(g.fase, 'revelar');
   assert.equal(a.linea.length, 1); assert.equal(a.fichas, 3); assert.equal(b.linea.length, 2); assert.equal(b.fichas, 1);
+  assert.equal(d.linea.length, 2); assert.equal(d.fichas, 0); assert.equal(g.resultado.ganoCarta.length, 2);
   // Comprar
   g.comprar(a); assert.equal(a.fichas, 0); assert.equal(a.linea.length, 2); assert.throws(() => g.comprar(a));
   g.siguiente(); assert.equal(g.fase, 'listo'); assert.notEqual(g.activo, a);
 
   // Si acierta, el robo pierde su ficha
-  await g.poner(); a = g.activo; b = g.jugadores.find(j => j !== a && j.fichas > 0);
+  await g.poner(); a = g.activo; b = g.jugadores.find(j => j !== a); b.fichas = 1;
   const f = b.fichas; a.linea = [{ anio: 1980 }]; fija(g, 1980);
   g.confirmar(a, { lugar: 0 }); g.robar(b, 1); for (const j of g.jugadores) g.paso(j);
   assert.equal(g.fase, 'revelar'); assert.equal(a.linea.length, 2); assert.equal(b.fichas, f - 1); assert.equal(g.resultado.ganoCarta.length, 1);
@@ -83,7 +84,7 @@ const fija = (g, anio) => { g.pista.cancion = { anio, titulo: 'Zafiro', artista:
     for (const j of g.jugadores) assert(j.linea.every((c, i) => !i || j.linea[i - 1].anio <= c.anio), 'línea ordenada');
     g.siguiente();
   }
-  assert.equal(g.fase, 'final'); assert.equal(g.ganadores.length, 1);
+  assert.equal(g.fase, 'final'); assert(g.ganadores.length >= 1);
 
   // Todos a la vez: espera solo a los conectados; empate compartido
   g = nuevo(3, { modo: 'todos', meta: 3 });

@@ -240,20 +240,21 @@ function pintar(nuevo) {
     }
 
   } else if (e.fase === 'robo') {
-    const puedo = !meToca && yo.fichas > 0 && !yo.paso;
-    const robado = i => e.robos.find(r => r.lugar === i);
+    const puedo = !meToca && !yo.paso;
+    const apostaron = i => e.robos.filter(r => r.lugar === i).map(r => esc(nombre(r.n))).join(', ');
     arriba = `<h1>${meToca ? '¿Te la van a robar?' : puedo ? `¿Falló ${esc(activo.nombre)}?` : 'Falta poco'}</h1>
-      <p style="margin-top:10px">${puedo ? 'Si crees que va en otro lado, apuesta una ficha y quédate la carta.' : 'Los demás deciden si apuestan una ficha.'} <strong data-limite></strong></p>`;
+      <p style="margin-top:10px">${puedo ? 'Si crees que va en otro lado, elige dónde. Todos pueden retar, y cada quien que le atine se lleva la carta.' : meToca ? 'Los demás deciden si te retan.' : 'Falta que los demás decidan si retan.'} <strong data-limite></strong></p>`;
     medio = linea(activo.linea, i => {
       if (i === activo.lugar) return `<li><button class="hueco puesto" disabled>${esc(activo.nombre)} dice que aquí</button></li>`;
-      if (robado(i)) return `<li><button class="hueco robado" disabled>${esc(nombre(robado(i).n))} apostó aquí</button></li>`;
-      return puedo ? `<li><button class="hueco${robo === i ? ' apuesta' : ''}" data-robo="${i}" aria-pressed="${robo === i}">${robo === i ? 'Apuesto aquí: ' + textoHueco(activo.linea, i).toLowerCase() : textoHueco(activo.linea, i)}</button></li>` : '';
+      const van = apostaron(i);
+      if (!puedo) return van ? `<li><button class="hueco robado" disabled>Aquí: ${van}</button></li>` : '';
+      return `<li><button class="hueco${robo === i ? ' apuesta' : ''}" data-robo="${i}" aria-pressed="${robo === i}">${robo === i ? 'Apuesto aquí: ' + textoHueco(activo.linea, i).toLowerCase() : textoHueco(activo.linea, i)}${van ? ` (ya: ${van})` : ''}</button></li>`;
     });
-    if (puedo) pie = `<div><button class="boton suave" data-a="paso">Paso</button><button class="boton" data-a="robar" ${robo === null ? 'disabled' : ''}>Robar por 1 ficha</button></div>`;
+    if (puedo) pie = `<div><button class="boton suave" data-a="paso">Paso</button><button class="boton" data-a="robar" ${robo === null ? 'disabled' : ''}>${yo.fichas ? 'Robar por 1 ficha' : 'Robar gratis'}</button></div>`;
 
   } else if (e.fase === 'revelar') {
     const r = e.resultado, mia = r.jugadas.find(x => x.n === yo.n), gane = r.ganoCarta.find(x => x.n === yo.n);
-    const titulo = gane ? (mia.robo ? '¡Se la robaste!' : '¡Le atinaste!') : mia ? 'No era ahí' : r.ganoCarta.length ? `Carta para ${esc(nombre(r.ganoCarta[0].n))}` : 'Nadie se la llevó';
+    const titulo = gane ? (mia.robo ? '¡Se la robaste!' : '¡Le atinaste!') : mia ? 'No era ahí' : r.ganoCarta.length ? `Carta para ${esc(juntar(r.ganoCarta.map(g => nombre(g.n))))}` : 'Nadie se la llevó';
     arriba = `<h1>${titulo}</h1>`;
     medio = `<div class="carta-grande baja">${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}<div><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
       <ul class="jugadas" style="margin-top:16px">${r.jugadas.map(x => `<li>${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
@@ -262,7 +263,7 @@ function pintar(nuevo) {
 
   } else if (e.fase === 'final') {
     const gano = e.ganadores.includes(yo.n);
-    arriba = `<h1>${gano ? '¡Ganaste!' : `Ganó ${esc(e.ganadores.map(nombre).join(' y '))}`}</h1><p style="margin-top:10px">${gano ? 'Así quedó tu línea del tiempo.' : 'Así quedó tu línea. La revancha la arma ' + esc(jefe.nombre) + '.'}</p>`;
+    arriba = `<h1>${gano ? '¡Ganaste!' : `Ganó ${esc(juntar(e.ganadores.map(nombre)))}`}</h1><p style="margin-top:10px">${gano ? 'Así quedó tu línea del tiempo.' : 'Así quedó tu línea. La revancha la arma ' + esc(jefe.nombre) + '.'}</p>`;
     medio = linea(yo.linea);
     if (mando) pie = '<div><button class="boton suave" data-a="terminar">Cambiar reglas</button><button class="boton" data-a="empezar">Revancha</button></div>';
   }

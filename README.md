@@ -8,7 +8,7 @@ Juego de fiesta para celulares: suenan 15 segundos de una rola y la acomodas por
 2. Los demás entran desde su celular. Quien tenga una tele con navegador puede abrir `/tele` y escribir el código para ver la partida en grande.
 3. Todos empiezan con una carta y 2 fichas. Gana quien junte primero 10 cartas (se puede cambiar a 5 o 7).
 
-**Por turnos:** pones la rola, eliges en qué lugar de tu línea va y confirmas. Los demás tienen 12 segundos para apostar una ficha a otro lugar; si fallaste y alguien le atina, se queda la carta.
+**Por turnos:** pones la rola, eliges en qué lugar de tu línea va y confirmas. Los demás tienen 20 segundos para retar: cada quien apuesta una ficha a otro lugar (sin fichas, es gratis). Si fallaste, todos los que le atinen se llevan la carta.
 
 **Todos a la vez:** la misma rola para todos, y cada quien la acomoda en su propia línea.
 

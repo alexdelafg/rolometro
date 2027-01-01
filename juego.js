@@ -52,7 +52,7 @@ class Juego {
     this.jugadores = [];
     this.sigN = 1;
     this.usadas = new Set();
-    this.tiempos = { robo: 12000 };
+    this.tiempos = { robo: 20000 };
     this.reiniciar();
   }
 
@@ -314,8 +314,9 @@ class Juego {
     else this.revelar();
   }
 
+  // Todos pueden retar, también sin fichas y aunque otro ya haya apostado al mismo lugar.
   puedeRobar(j) {
-    return j !== this.activo && j.conectado && j.fichas > 0 && !j.paso;
+    return j !== this.activo && j.conectado && !j.paso;
   }
 
   abrirRobo() {
@@ -334,8 +335,8 @@ class Juego {
     if (this.fase !== 'robo' || !this.puedeRobar(j)) return;
     const a = this.activo;
     if (!Number.isInteger(lugar) || lugar < 0 || lugar > a.linea.length) return;
-    if (lugar === a.borrador.lugar || this.robos.some(r => r.lugar === lugar)) throw new Error('Ese lugar ya está tomado.');
-    j.fichas--;
+    if (lugar === a.borrador.lugar) throw new Error(`Ahí ya la puso ${a.nombre}. Elige otro lugar.`);
+    j.fichas = Math.max(0, j.fichas - 1);
     j.paso = true;
     this.robos.push({ n: j.n, lugar });
     this.avisar();
@@ -378,9 +379,8 @@ class Juego {
       const leSalio = r.jugadas[0].bien;
       for (const x of this.robos) r.jugadas.push({ n: x.n, lugar: x.lugar, robo: true, bien: !leSalio && lugarCorrecto(a.linea, x.lugar, c.anio) });
     }
-    // Con años repetidos pueden acertar dos ladrones: se la lleva quien robó primero.
-    const ganan = this.activo ? r.jugadas.filter(x => x.bien).slice(0, 1) : r.jugadas.filter(x => x.bien);
-    for (const x of r.jugadas) if (x.robo && !ganan.includes(x)) x.bien = false;
+    // Si varios retaron bien, cada uno se lleva la carta en su línea.
+    const ganan = r.jugadas.filter(x => x.bien);
     for (const x of ganan) {
       const j = this.jugadores.find(y => y.n === x.n);
       const pos = insertar(j.linea, c);
