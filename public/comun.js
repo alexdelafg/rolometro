@@ -1,5 +1,6 @@
 'use strict';
 const $ = s => document.querySelector(s);
+const look = document.documentElement.dataset.look = new URLSearchParams(location.search).get('look') || 'loteria';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Solo toca el DOM si cambió algo: así no se pierde lo que alguien está escribiendo.
@@ -34,6 +35,7 @@ const fichas = (n, max) => `<span class="fichas" role="img" aria-label="${plural
 // ---------- el dial: una aguja que recorre los segundos de la rola ----------
 const ANG = 115;
 function dial(segundos) {
+  if (DIALES[look]) return DIALES[look](segundos);
   const punto = (g, r) => { const a = (g - 90) * Math.PI / 180; return [150 + r * Math.cos(a), 150 + r * Math.sin(a)].map(x => x.toFixed(1)).join(' '); };
   let marcas = '';
   for (let i = 0; i <= segundos; i++) {
@@ -63,7 +65,7 @@ function latido() {
     const f = tiempos.suena ? 1 - resta / tiempos.total : 0;
     d.classList.toggle('sonando', resta > 0);
     d.querySelector('.aguja').setAttribute('transform', `rotate(${-ANG + 2 * ANG * Math.min(1, f)} 150 150)`);
-    d.querySelector('.avance').setAttribute('stroke-dasharray', `${(f * 100).toFixed(2)} 200`);
+    d.querySelectorAll('.avance').forEach(x => x.setAttribute('stroke-dasharray', `${(f * 100).toFixed(2)} 200`));
     d.querySelector('.cuenta').textContent = resta > 0 ? Math.ceil(resta / 1000) : '?';
   });
   document.querySelectorAll('[data-limite]').forEach(x => {

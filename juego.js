@@ -363,7 +363,7 @@ class Juego {
     this.sonido.callar();
     this.intento++;
     const c = this.pista.cancion;
-    const r = { titulo: c.titulo, artista: c.artista, anio: c.anio, portada: this.pista.portada || null, jugadas: [], ganoCarta: [] };
+    const r = { titulo: c.titulo, artista: c.artista, anio: c.anio, categoria: c.categoria, portada: this.pista.portada || null, jugadas: [], ganoCarta: [] };
     const jugaron = this.activo ? [this.activo] : this.jugadores.filter(j => j.borrador.lugar !== undefined || j.borrador.titulo || j.borrador.artista);
 
     for (const j of jugaron) {
@@ -457,7 +457,7 @@ class Juego {
         n: j.n, nombre: j.nombre, color: j.color, fichas: j.fichas, conectado: j.conectado,
         confirmado: j.confirmado, paso: j.paso,
         lugar: (j === this.activo || j === yo) ? j.borrador.lugar ?? null : null,
-        linea: j.linea.map(c => ({ anio: c.anio, titulo: c.titulo, artista: c.artista })),
+        linea: j.linea.map(c => ({ anio: c.anio, titulo: c.titulo, artista: c.artista, categoria: c.categoria })),
       })),
     };
   }

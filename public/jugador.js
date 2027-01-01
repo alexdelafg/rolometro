@@ -29,6 +29,7 @@ function entrada() {
   for (const r of ['cabeza', 'campos', 'medio', 'abajo', 'control', 'pie']) pinta(r, '');
   const nombre = '<label for="nombre"><strong>¿Cómo te llamas?</strong></label><input type="text" id="nombre" maxlength="16" autocomplete="off" placeholder="Tu nombre o el de tu equipo" required>';
   pinta('arriba', `<div class="entrada" style="display:grid;gap:20px">
+    <div class="portada" aria-hidden="true"><div class="naipe" data-d="1980">${dibujo({ categoria: 'baladas' })}<b>EL CORAZÓN</b></div><div class="naipe" data-d="2000">${dibujo({ categoria: 'rock' })}<b>LA GUITARRA</b></div>${dial(15)}</div>
     <h1>Rolómetro</h1>
     <p>Suenan unos segundos de una rola. Tú la acomodas por año en tu línea del tiempo.</p>
     ${salaEnlace ? `<form data-como="entrar">${nombre}<button class="boton">Entrar a la partida ${salaEnlace}</button></form>`
@@ -53,7 +54,7 @@ document.addEventListener('submit', async ev => {
 });
 
 // ---------- piezas ----------
-const carta = (c, nueva) => `<li class="carta${nueva ? ' nueva' : ''}"><span class="anio">${c.anio}</span><span>${esc(c.titulo)}<small>${esc(c.artista)}</small></span></li>`;
+const carta = (c, nueva) => `<li class="carta${nueva ? ' nueva' : ''}" ${decada(c)}>${dibujo(c)}<span class="anio">${c.anio}</span><span class="txt">${esc(c.titulo)}<small>${esc(c.artista)}</small></span></li>`;
 
 /** Línea vertical. `hueco(i)` devuelve el HTML que va antes de la carta i (o nada). */
 function linea(cartas, hueco = () => '', nueva = -1) {
@@ -256,7 +257,7 @@ function pintar(nuevo) {
     const r = e.resultado, mia = r.jugadas.find(x => x.n === yo.n), gane = r.ganoCarta.find(x => x.n === yo.n);
     const titulo = gane ? (mia.robo ? '¡Se la robaste!' : '¡Le atinaste!') : mia ? 'No era ahí' : r.ganoCarta.length ? `Carta para ${esc(juntar(r.ganoCarta.map(g => nombre(g.n))))}` : 'Nadie se la llevó';
     arriba = `<h1>${titulo}</h1>`;
-    medio = `<div class="carta-grande baja">${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}<div><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
+    medio = `<div class="carta-grande" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
       <ul class="jugadas" style="margin-top:16px">${r.jugadas.map(x => `<li>${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
     abajo = `${linea(yo.linea, undefined, gane ? gane.pos : -1)}<div style="margin-top:12px">${comprar}</div>`;
     if (meToca || mando || !activo.conectado) pie = `<div><button class="boton" data-a="siguiente">${e.jugadores.some(j => j.linea.length >= e.ajustes.meta) ? 'Ver quién ganó' : 'Siguiente'}</button></div>`;
