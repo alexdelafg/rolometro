@@ -67,6 +67,10 @@ const fija = (g, anio) => { g.pista.cancion = { anio, titulo: 'Zafiro', artista:
   assert.equal(g.activo, orden[(t + 1) % 3]); assert.equal(g.fase, 'listo');
   clearTimeout(g.reloj);
 
+  // A media partida solo cambia en qué parte empieza la rola
+  g = nuevo(2); g.configurar({ parte: 'inicio' }); assert.equal(g.ajustes.parte, 'inicio'); assert.equal(g.fase, 'listo');
+  assert.throws(() => g.configurar({ meta: 3 })); assert.equal(g.ajustes.meta, 5);
+
   // Partida completa por turnos, jugando al azar
   g = nuevo(4);
   let n = 0;

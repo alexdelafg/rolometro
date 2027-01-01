@@ -167,7 +167,8 @@ class Juego {
 
   // ---------- partida ----------
   configurar(a) {
-    if (this.fase !== 'sala') throw new Error('Los ajustes se cambian antes de empezar.');
+    // A media partida solo se puede cambiar en qué parte empieza la rola; aplica desde la siguiente.
+    if (this.fase !== 'sala' && Object.keys(a).some(k => k in AJUSTES && k !== 'parte')) throw new Error('Ese ajuste se cambia antes de empezar.');
     const n = structuredClone(this.ajustes);
     const entero = (v, min, max, d) => (Number.isFinite(+v) ? Math.min(max, Math.max(min, Math.round(+v))) : d);
     if (['turnos', 'todos'].includes(a.modo)) n.modo = a.modo;

@@ -133,7 +133,7 @@ function panelControl(activo) {
     activo && ['listo', 'cargando', 'adivina', 'robo'].includes(e.fase) && b('saltar', `Saltar a ${esc(activo.nombre)}`),
     b('compartir', 'Invitar a alguien'), b('terminar', 'Terminar partida'),
   ].filter(Boolean).join('');
-  return plegable('control', 'Controles de la partida', `<div class="fila">${botones}</div>${e.fase === 'listo' && e.fuente === 'spotify' && !e.error ? panelBocina() : ''}
+  return plegable('control', 'Controles de la partida', `<div class="fila">${botones}</div>${e.fuente === 'spotify' && e.fase !== 'final' ? `<p style="margin:14px 0 6px"><strong>La siguiente rola empieza desde</strong></p>${seg('parte', e.ajustes.parte, [['sorpresa', 'Una parte sorpresa'], ['inicio', 'El principio']])}` : ''}${e.fase === 'listo' && e.fuente === 'spotify' && !e.error ? panelBocina() : ''}
     <ul class="ajustar">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span><b>${esc(j.nombre)}</b><span>${plural(j.fichas, 'ficha', 'fichas')}</span><button data-ficha="-1" data-n="${j.n}" aria-label="Quitar ficha a ${esc(j.nombre)}">−</button><button data-ficha="1" data-n="${j.n}" aria-label="Dar ficha a ${esc(j.nombre)}">+</button>${j.n === e.yo ? '' : `<button data-quitar="${j.n}" aria-label="Sacar a ${esc(j.nombre)}">✕</button>`}</li>`).join('')}</ul>`);
 }
 
