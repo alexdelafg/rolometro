@@ -122,6 +122,7 @@ function panelControl(activo) {
   const b = (x, t) => `<button class="boton suave" data-a="${x}">${t}</button>`;
   const botones = [
     e.fase === 'listo' && activo && activo.n !== e.yo && b('poner', `Poner la rola por ${esc(activo.nombre)}`),
+    e.fase === 'listo' && e.fuente === 'spotify' && !e.error && b('muestras', 'Cambiar a muestras gratis'),
     e.fase === 'adivina' && b('repetir', 'Repetir gratis') + b('otra', 'Cambiar de rola gratis'),
     activo && ['listo', 'cargando', 'adivina', 'robo'].includes(e.fase) && b('saltar', `Saltar a ${esc(activo.nombre)}`),
     b('compartir', 'Invitar a alguien'), b('terminar', 'Terminar partida'),
@@ -199,7 +200,7 @@ function pintar(nuevo) {
     }
 
   } else if (e.fase === 'listo' || e.fase === 'cargando') {
-    const falla = e.error ? `<p class="falla">${esc(e.error)}</p>` : '';
+    const falla = e.error ? `<p class="falla">${esc(e.error)}</p>${mando && e.fuente === 'spotify' ? '<button class="boton suave" style="margin-top:10px" data-a="muestras">Seguir con muestras gratis</button>' : ''}` : '';
     if (meToca) {
       arriba = `<h1>${activo ? 'Te toca' : '¿Todos listos?'}</h1><p style="margin:10px 0">${activo ? `Cuando haya silencio, pon la rola. Suena ${e.ajustes.segundos} segundos.` : `Cualquiera puede poner la rola. Suena ${e.ajustes.segundos} segundos y cada quien la acomoda en su línea.`}</p>${falla}`;
       pie = `<div><button class="boton" data-a="poner" ${e.fase === 'cargando' ? 'disabled' : ''}>${e.fase === 'cargando' ? 'Buscando la rola…' : 'Poner la rola'}</button></div>`;
@@ -288,6 +289,7 @@ document.addEventListener('click', async ev => {
   if (quitar) { if (confirm(`¿Sacar a ${e.jugadores.find(j => j.n === +quitar)?.nombre} del juego?`)) accion('quitar', { n: +quitar }); return; }
   if (a === 'sonido') return cambiarSonido();
   if (a === 'compartir') return compartir();
+  if (a === 'muestras') return pasarAMuestras();
   if (a === 'terminar' && e.fase !== 'final' && !confirm('¿Terminar la partida y volver a la sala?')) return;
   if (l !== undefined) { lugar = +l; pintar(e); return accion('borrador', { lugar }); }
   if (r !== undefined) { robo = +r; return pintar(e); }
@@ -314,6 +316,13 @@ async function cambiarSonido() {
   guarda.poner('rolo-suena', si ? '1' : null);
   await accion('sonido', { si });
   pintar(e);
+}
+
+/** Spotify falló a media partida: este celular se vuelve la bocina y el juego sigue. */
+async function pasarAMuestras() {
+  const pudo = await permitirSonido();   // dentro del toque, o el celular no deja sonar
+  if (pudo && !suenaAqui) { suenaAqui = true; guarda.poner('rolo-suena', '1'); await accion('sonido', { si: true }); }
+  if (await accion('fuente', { fuente: 'muestras' })) aviso(pudo ? 'Listo, ahora suena en este celular.' : 'Listo. Falta encender "Que suene aquí".');
 }
 
 async function compartir() {

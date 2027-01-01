@@ -138,8 +138,13 @@ const deAnfitrion = {
   ficha: (s, j, d) => s.juego.darFicha(d.n, d.d),
   quitar: (s, j, d) => s.juego.quitar(d.n),
   fuente: (s, j, d) => {
-    if (s.juego.fase !== 'sala') throw new Error('La música se elige antes de empezar.');
-    if (['spotify', 'muestras'].includes(d.fuente)) { s.juego.sonido.callar(); s.fuente = d.fuente; s.juego.siguientePista = null; s.avisar(); }
+    // También entre rola y rola: si Spotify falla, la partida sigue con muestras.
+    if (!['sala', 'listo'].includes(s.juego.fase)) throw new Error('La música se cambia entre rola y rola.');
+    if (!['spotify', 'muestras'].includes(d.fuente)) return;
+    s.juego.sonido.callar();
+    s.fuente = d.fuente;
+    Object.assign(s.juego, { siguientePista: null, error: null });
+    s.avisar();
   },
   conectar: (s, j, d, req, res) => {
     const url = s.spotify.urlEntrar(String(d.clientId || '').trim(), `${origen(req)}/callback`);
