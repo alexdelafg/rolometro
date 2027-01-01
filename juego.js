@@ -12,9 +12,9 @@ const COSTO_CARTA = 3;
 
 // Cuántas veces sale cada género por vuelta; dentro de la vuelta van revueltos.
 const MEZCLAS = {
-  ingles: { clasico: 4, ingles: 4, rock: 2, pop: 1, baladas: 1, regional: 1, tropical: 1, urbano: 1 },
-  pareja: { clasico: 1, ingles: 1, rock: 1, pop: 1, baladas: 1, regional: 1, tropical: 1, urbano: 1 },
-  espanol: { clasico: 1, ingles: 1, rock: 2, pop: 2, baladas: 2, regional: 3, tropical: 2, urbano: 1 },
+  surtida: { clasico: 5, ingles: 3, hiphop: 2, disco: 1, country: 1, rock: 2, pop: 2, baladas: 1, boleros: 1, regional: 1, tropical: 1, urbano: 1 },
+  ingles: { clasico: 6, ingles: 4, hiphop: 3, disco: 2, country: 1, rock: 1, pop: 1, baladas: 1, boleros: 1, regional: 1, tropical: 1, urbano: 1 },
+  espanol: { clasico: 1, ingles: 1, hiphop: 1, disco: 1, country: 1, rock: 3, pop: 3, baladas: 3, boleros: 2, regional: 3, tropical: 2, urbano: 2 },
 };
 const MINIMO = 30;         // canciones que debe haber para jugar
 // Lo que se puede cambiar a media partida; aplica desde la rola que sigue de la que ya está lista.
@@ -26,8 +26,8 @@ const AJUSTES = {
   parte: 'sorpresa',       // 'inicio' | 'sorpresa' (un punto al azar)
   meta: 10,                // cartas para ganar
   pensar: 40,              // segundos para acomodar después de que suena (0 = sin límite)
-  mezcla: 'ingles',        // cuál de MEZCLAS
-  categorias: Object.keys(MEZCLAS.pareja),
+  mezcla: 'surtida',       // cuál de MEZCLAS
+  categorias: Object.keys(MEZCLAS.surtida),
   desde: 1950,
   hasta: 2030,
 };

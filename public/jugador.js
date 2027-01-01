@@ -73,7 +73,7 @@ function dichoJugada(x, nombre) {
 }
 
 // ---------- anfitrión ----------
-const GENEROS = { clasico: 'Rock en inglés', ingles: 'Pop en inglés', rock: 'Rock en español', pop: 'Pop en español', baladas: 'Baladas', regional: 'Regional', tropical: 'Cumbia y salsa', urbano: 'Reggaetón' };
+const GENEROS = { clasico: 'Rock en inglés', ingles: 'Pop en inglés', hiphop: 'Hip hop y R&amp;B', disco: 'Disco y electrónica', country: 'Country', rock: 'Rock en español', pop: 'Pop en español', baladas: 'Baladas', boleros: 'Boleros', regional: 'Regional', tropical: 'Cumbia y salsa', urbano: 'Reggaetón y rap' };
 const seg = (campo, actual, pares) => `<div class="seg">${pares.map(([v, t]) => `<button data-campo="${campo}" data-valor="${v}" class="${String(actual) === String(v) ? 'on' : ''}" aria-pressed="${String(actual) === String(v)}">${t}</button>`).join('')}</div>`;
 const plegable = (k, titulo, h, abierto = false) => `<details data-det="${k}" ${abiertos[k] ?? abierto ? 'open' : ''}><summary>${titulo}</summary>${h}</details>`;
 
@@ -115,7 +115,7 @@ function panelMusica() {
 /** Qué canciones salen: se puede cambiar antes de empezar y a media partida. */
 function opcionesMusica() {
   const a = e.ajustes;
-  return `<span>Mezcla</span>${seg('mezcla', a.mezcla, [['ingles', 'Más rock y pop en inglés'], ['pareja', 'De todo parejo'], ['espanol', 'Más en español']])}
+  return `<span>Mezcla</span>${seg('mezcla', a.mezcla, [['surtida', 'De todo'], ['ingles', 'Más en inglés'], ['espanol', 'Más en español']])}
     <span>Géneros</span><div class="seg">${Object.entries(GENEROS).map(([k, t]) => `<button data-genero="${k}" class="${a.categorias.includes(k) ? 'on' : ''}" aria-pressed="${a.categorias.includes(k)}">${t}</button>`).join('')}</div>
     <span>Canciones a partir de</span>${seg('desde', a.desde, [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map(d => [d, d]))}`;
 }
