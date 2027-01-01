@@ -128,7 +128,7 @@ class Spotify {
       const d = await this.api('GET', `/search?${new URLSearchParams({ q, type: 'track', limit: '10' })}`);
       const m = elegir(c, (d?.tracks?.items || []).filter(t => t && t.is_playable !== false).map(t => ({
         titulo: t.name, album: t.album?.name, artistas: t.artists.map(a => a.name), uri: t.uri, duracion: t.duration_ms,
-        portada: t.album?.images?.[1]?.url || t.album?.images?.[0]?.url,
+        portada: t.album?.images?.[0]?.url,
       })));
       if (m) return m;
     }

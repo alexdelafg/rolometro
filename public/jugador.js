@@ -28,8 +28,8 @@ function olvidar(nota) {
 function entrada() {
   for (const r of ['cabeza', 'campos', 'medio', 'abajo', 'control', 'pie']) pinta(r, '');
   const nombre = '<label for="nombre"><strong>¿Cómo te llamas?</strong></label><input type="text" id="nombre" maxlength="16" autocomplete="off" placeholder="Tu nombre o el de tu equipo" required>';
-  pinta('arriba', `<div class="entrada" style="display:grid;gap:20px">
-    <div class="portada" aria-hidden="true"><div class="naipe" data-d="1980">${dibujo({ categoria: 'baladas' })}<b>EL CORAZÓN</b></div><div class="naipe" data-d="2000">${dibujo({ categoria: 'rock' })}<b>LA GUITARRA</b></div>${dial(15)}</div>
+  pinta('arriba', `<div class="entrada">
+    ${rocola()}
     <h1>Rolómetro</h1>
     <p>Suenan unos segundos de una rola. Tú la acomodas por año en tu línea del tiempo.</p>
     ${salaEnlace ? `<form data-como="entrar">${nombre}<button class="boton">Entrar a la partida ${salaEnlace}</button></form>`
@@ -54,7 +54,7 @@ document.addEventListener('submit', async ev => {
 });
 
 // ---------- piezas ----------
-const carta = (c, nueva) => `<li class="carta${nueva ? ' nueva' : ''}" ${decada(c)}>${dibujo(c)}<span class="anio">${c.anio}</span><span class="txt">${esc(c.titulo)}<small>${esc(c.artista)}</small></span></li>`;
+const carta = (c, nueva) => `<li class="carta${nueva ? ' nueva' : ''}" ${decada(c)}><span class="anio">${c.anio}</span><span class="txt">${esc(c.titulo)}<small>${esc(c.artista)}</small></span></li>`;
 
 /** Línea vertical. `hueco(i)` devuelve el HTML que va antes de la carta i (o nada). */
 function linea(cartas, hueco = () => '', nueva = -1) {
@@ -80,7 +80,7 @@ const plegable = (k, titulo, h, abierto = false) => `<details data-det="${k}" ${
 const interruptor = () => e.fuente !== 'muestras' ? '' : `<button class="interruptor" role="switch" aria-checked="${suenaAqui}" data-a="sonido"><span>Que suene aquí<small>${suenaAqui ? 'Este celular es la bocina. Súbele el volumen.' : e.bocinas ? 'Ya suena en otro celular.' : 'Falta que un celular sea la bocina.'}</small></span><i></i></button>`;
 
 function invitar() {
-  return `<div class="panel"><h2>Invita a todos</h2><p class="codigo">${e.sala}</p><p style="margin:10px 0">Manda el enlace por WhatsApp o que escaneen el código.</p>
+  return `<div class="panel"><h2>Invita a todos</h2>${teclas(e.sala)}<p style="margin:10px 0">Manda el enlace por WhatsApp o que escaneen el código.</p>
     <div class="fila"><button class="boton suave" data-a="compartir">${navigator.share ? 'Compartir enlace' : 'Copiar enlace'}</button></div>${qr(enlace(e.sala))}</div>`;
 }
 
@@ -213,15 +213,16 @@ function pintar(nuevo) {
   } else if (e.fase === 'listo' || e.fase === 'cargando') {
     const falla = e.error ? `<p class="falla">${esc(e.error)}</p>${mando && e.fuente === 'spotify' ? `<div class="panel" style="margin-top:10px">${panelBocina()}<div class="fila" style="margin-top:10px"><button class="boton suave" data-a="muestras">Seguir con muestras gratis</button></div></div>` : ''}`
       : e.fase === 'cargando' && mando && e.fuente === 'spotify' && navegador && e.spotify.dispositivo === navegador ? '<button class="boton suave" data-a="destrabar">¿No suena? Toca aquí</button>' : '';
+    const invita = (t, p) => `<div class="reloj">${dial()}<div><h1>${t}</h1><p>${p}</p></div></div>${falla && `<div style="margin-top:14px">${falla}</div>`}`;
     if (meToca) {
-      arriba = `<h1>${activo ? 'Te toca' : '¿Todos listos?'}</h1><p style="margin:10px 0">${activo ? `Cuando haya silencio, pon la rola. Suena ${e.ajustes.segundos} segundos.` : `Cualquiera puede poner la rola. Suena ${e.ajustes.segundos} segundos y cada quien la acomoda en su línea.`}</p>${falla}`;
+      arriba = invita(activo ? 'Te toca' : '¿Todos listos?', activo ? `Cuando haya silencio, pon la rola. Suena ${e.ajustes.segundos} segundos.` : `Cualquiera puede poner la rola. Suena ${e.ajustes.segundos} segundos y cada quien la acomoda en su línea.`);
       pie = `<div><button class="boton" data-a="poner" ${e.fase === 'cargando' ? 'disabled' : ''}>${e.fase === 'cargando' ? 'Buscando la rola…' : 'Poner la rola'}</button></div>`;
-    } else arriba = `<h1>Le toca a ${esc(activo.nombre)}</h1><p style="margin:10px 0">Oye bien: si falla, le puedes robar la carta.</p>${falla}`;
+    } else arriba = invita(`Le toca a ${esc(activo.nombre)}`, 'Oye bien: si falla, le puedes robar la carta.');
     medio = linea(yo.linea);
     abajo = comprar;
 
   } else if (e.fase === 'adivina') {
-    const reloj = t => `<div class="reloj">${dial(e.ajustes.segundos)}<div><strong>${t}</strong><br><span data-limite></span></div></div>`;
+    const reloj = t => `<div class="reloj">${dial()}<div><h1>${t}</h1><span data-limite></span></div></div>`;
     if (meToca && !yo.confirmado) {
       arriba = reloj('¿De qué año es?');
       campos = `<div class="campos"><input type="text" id="titulo" data-borrador="titulo" maxlength="120" autocomplete="off" placeholder="Título (opcional)" aria-label="Título">
@@ -257,14 +258,14 @@ function pintar(nuevo) {
     const r = e.resultado, mia = r.jugadas.find(x => x.n === yo.n), gane = r.ganoCarta.find(x => x.n === yo.n);
     const titulo = gane ? (mia.robo ? '¡Se la robaste!' : '¡Le atinaste!') : mia ? 'No era ahí' : r.ganoCarta.length ? `Carta para ${esc(juntar(r.ganoCarta.map(g => nombre(g.n))))}` : 'Nadie se la llevó';
     arriba = `<h1>${titulo}</h1>`;
-    medio = `<div class="carta-grande" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
-      <ul class="jugadas" style="margin-top:16px">${r.jugadas.map(x => `<li>${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
+    medio = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
+      <ul class="jugadas">${r.jugadas.map(x => `<li>${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
     abajo = `${linea(yo.linea, undefined, gane ? gane.pos : -1)}<div style="margin-top:12px">${comprar}</div>`;
     if (meToca || mando || !activo.conectado) pie = `<div><button class="boton" data-a="siguiente">${e.jugadores.some(j => j.linea.length >= e.ajustes.meta) ? 'Ver quién ganó' : 'Siguiente'}</button></div>`;
 
   } else if (e.fase === 'final') {
     const gano = e.ganadores.includes(yo.n);
-    arriba = `<h1>${gano ? '¡Ganaste!' : `Ganó ${esc(juntar(e.ganadores.map(nombre)))}`}</h1><p style="margin-top:10px">${gano ? 'Así quedó tu línea del tiempo.' : 'Así quedó tu línea. La revancha la arma ' + esc(jefe.nombre) + '.'}</p>`;
+    arriba = `<div class="ganador"><h1>${gano ? '¡Ganaste!' : `${e.ganadores.length > 1 ? 'Ganaron' : 'Ganó'} ${esc(juntar(e.ganadores.map(nombre)))}`}</h1></div><p style="margin-top:16px">Así quedó tu línea del tiempo.${mando ? '' : ` La revancha la arma ${esc(jefe.nombre)}.`}</p>`;
     medio = linea(yo.linea);
     if (mando) pie = '<div><button class="boton suave" data-a="terminar">Cambiar reglas</button><button class="boton" data-a="empezar">Revancha</button></div>';
   }

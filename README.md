@@ -29,4 +29,4 @@ Están en `canciones.txt`, una por renglón: `año | título | artista | categor
 
 Las partidas viven en memoria: si el servidor se reinicia, hay que crear otra.
 
-El generador de códigos QR es de Kazuhiko Arase (licencia MIT). Las letras Bowlby One y Barlow usan la licencia OFL.
+El generador de códigos QR es de Kazuhiko Arase (licencia MIT). Las letras Yellowtail, Limelight, Courier Prime y Rubik traen su licencia en `public/fuentes`. Los dibujos son propios.

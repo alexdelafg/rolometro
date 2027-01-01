@@ -1,6 +1,5 @@
 'use strict';
 const $ = s => document.querySelector(s);
-const look = document.documentElement.dataset.look = new URLSearchParams(location.search).get('look') || 'loteria';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Solo toca el DOM si cambió algo: así no se pierde lo que alguien está escribiendo.
@@ -32,27 +31,7 @@ function aviso(texto) {
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 const fichas = (n, max) => `<span class="fichas" role="img" aria-label="${plural(n, 'ficha', 'fichas')}">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'si' : ''}"></i>`).join('')}</span>`;
 
-// ---------- el dial: una aguja que recorre los segundos de la rola ----------
-const ANG = 115;
-function dial(segundos) {
-  if (DIALES[look]) return DIALES[look](segundos);
-  const punto = (g, r) => { const a = (g - 90) * Math.PI / 180; return [150 + r * Math.cos(a), 150 + r * Math.sin(a)].map(x => x.toFixed(1)).join(' '); };
-  let marcas = '';
-  for (let i = 0; i <= segundos; i++) {
-    const g = -ANG + (2 * ANG * i) / segundos, mayor = i % 5 === 0;
-    marcas += `<path d="M${punto(g, 138)}L${punto(g, mayor ? 116 : 126)}" stroke-width="${mayor ? 5 : 2.5}"/>`;
-  }
-  return `<svg class="dial" viewBox="0 0 300 232" aria-hidden="true">
-    <circle class="caratula" cx="150" cy="150" r="146"/>
-    <g class="marcas">${marcas}</g>
-    <path class="riel" d="M${punto(-ANG, 104)}A104 104 0 1 1 ${punto(ANG, 104)}" pathLength="100"/>
-    <path class="avance" d="M${punto(-ANG, 104)}A104 104 0 1 1 ${punto(ANG, 104)}" pathLength="100" stroke-dasharray="0 200"/>
-    <g class="aguja" transform="rotate(${-ANG} 150 150)"><path d="M150 150L150 34"/></g>
-    <circle class="eje" cx="150" cy="150" r="46"/>
-    <text class="cuenta" x="150" y="168" text-anchor="middle"></text>
-  </svg>`;
-}
-
+// ---------- el reloj ----------
 let tiempos = { suena: 0, total: 1, limite: 0 };
 function fijarTiempos(e) {
   const t = performance.now();
@@ -64,7 +43,6 @@ function latido() {
   document.querySelectorAll('.dial').forEach(d => {
     const f = tiempos.suena ? 1 - resta / tiempos.total : 0;
     d.classList.toggle('sonando', resta > 0);
-    d.querySelector('.aguja').setAttribute('transform', `rotate(${-ANG + 2 * ANG * Math.min(1, f)} 150 150)`);
     d.querySelectorAll('.avance').forEach(x => x.setAttribute('stroke-dasharray', `${(f * 100).toFixed(2)} 200`));
     d.querySelector('.cuenta').textContent = resta > 0 ? Math.ceil(resta / 1000) : '?';
   });
@@ -152,5 +130,6 @@ function conectar(ruta, alRecibir, extras = {}) {
 const qr = (url, clase = '') => { const q = qrcode(0, 'M'); q.addData(url); q.make(); return `<div class="qr ${clase}">${q.createSvgTag({ cellSize: 4, margin: 2, scalable: true })}</div>`; };
 const enlace = sala => `${location.origin}/?sala=${sala}`;
 
+const teclas = codigo => `<span class="codigo">${[...codigo].map(l => `<i>${l}</i>`).join('')}</span>`;
 /** "Ana, Beto y Caro" */
 const juntar = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`;

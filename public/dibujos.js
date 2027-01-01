@@ -1,6 +1,5 @@
 'use strict';
-// Ilustraciones propias: una por género, y el "reloj" de cada estilo.
-// Los colores salen de variables CSS para que cada estilo los entinte a su modo.
+// Ilustraciones propias: una por género, el reloj y la rocola. Las tintas salen de estilo.css.
 const trazo = h => `<svg viewBox="0 0 100 120" aria-hidden="true"><g stroke="var(--k)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${h}</g></svg>`;
 const maraca = (g, c) => `<g transform="rotate(${g} 50 92)"><path d="M46 50h8l2 54q-6 5-12 0z" fill="var(--o)"/><ellipse cx="50" cy="32" rx="19" ry="23" fill="${c}"/><path d="M32 27l6 6 6-6 6 6 6-6 6 6 6-6" fill="none" stroke="var(--w)"/><path d="M33 40q17 7 34 0" fill="none"/></g>`;
 const DIBUJOS = {
@@ -21,38 +20,39 @@ const DIBUJOS = {
 const dibujo = c => `<span class="dib">${DIBUJOS[c.categoria] || DIBUJOS.pop}</span>`;
 const decada = c => `data-d="${Math.min(2020, Math.max(1960, Math.floor(c.anio / 10) * 10))}"`;
 
-const polar = (cx, cy, r, g) => { const a = (g - 90) * Math.PI / 180; return `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`; };
-const vuelta = (cx, cy, r) => `M${cx} ${cy - r}A${r} ${r} 0 1 1 ${cx - .1} ${cy - r}`;
-const DIALES = {
-  // El Sol: cada rayo es un segundo de la rola y el número de la carta es la cuenta.
-  loteria(n) {
-    let rayos = '';
-    for (let i = 0; i < n; i++) { const g = 360 / n, m = g * (i + .5), a = g * .42; rayos += `<path d="M${polar(150, 196, 80, m - a)}Q${polar(150, 196, 108, m - a * .2)} ${polar(150, 196, i % 2 ? 118 : 130, m + a * .25)}Q${polar(150, 196, 104, m + a * .6)} ${polar(150, 196, 80, m + a)}z"/>`; }
-    return `<svg class="dial" viewBox="0 0 300 412" aria-hidden="true"><defs><mask id="rayos" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="412"><g fill="#fff">${rayos}</g></mask><linearGradient id="cielo" x2="0" y2="1"><stop stop-color="#1F86D6"/><stop offset=".72" stop-color="#8FD8EE"/><stop offset=".73" stop-color="#2F9E5B"/><stop offset="1" stop-color="#1B7A49"/></linearGradient></defs>
-      <rect x="3" y="3" width="294" height="406" rx="14" fill="#FFF6DF" stroke="#23123A" stroke-width="6"/><rect x="20" y="20" width="260" height="322" fill="url(#cielo)" stroke="#23123A" stroke-width="4"/>
-      <path d="M22 276q40-40 84-12 50-44 94-4 40-20 78 8v72H22z" fill="#2F9E5B"/><path d="M22 306q70-34 130-8 60-22 126 4v38H22z" fill="#1B7A49"/>
-      <g fill="#FFE9A8" stroke="#23123A" stroke-width="4" stroke-linejoin="round">${rayos}</g><g mask="url(#rayos)"><path class="avance" d="${vuelta(150, 196, 104)}" pathLength="100" stroke-dasharray="0 200"/></g>
-      <g class="eje"><circle cx="150" cy="196" r="74" fill="#FFC928" stroke="#23123A" stroke-width="5"/><path d="M150 122a74 74 0 0 1 0 148c40-30 40-118 0-148z" fill="#F08A1D" opacity=".55"/>
-        <g fill="none" stroke="#23123A" stroke-width="5" stroke-linecap="round"><path d="M108 178q14-12 28-2M164 176q14-10 28 2"/><path d="M150 182q-8 22-9 30 8 6 17 1"/><path d="M118 226q32 28 64 0"/></g><circle cx="123" cy="190" r="7" fill="#23123A"/><circle cx="178" cy="190" r="7" fill="#23123A"/><circle cx="106" cy="214" r="10" fill="#E8453C"/><circle cx="194" cy="214" r="10" fill="#E8453C"/></g>
-      <g class="aguja"></g><text class="cuenta" x="34" y="74"></text><text class="rotulo" x="150" y="388" text-anchor="middle">LA ROLA</text></svg>`;
-  },
-  // Una bocina de sonidero con un foco por segundo.
-  sonidero(n) {
-    let focos = '', soportes = '';
-    for (let i = 0; i < n; i++) focos += `<circle cx="${polar(150, 150, 130, 360 / n * (i + .5)).replace(' ', '" cy="')}" r="10"/>`;
-    for (let i = 0; i < 24; i++) soportes += `M${polar(150, 150, 62, i * 15)}L${polar(150, 150, 104, i * 15)}`;
-    return `<svg class="dial" viewBox="0 0 300 300" aria-hidden="true"><defs><mask id="focos" maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="300"><g fill="#fff">${focos}</g></mask></defs>
-      <circle cx="150" cy="150" r="148" fill="#0B0B0B"/><g fill="#4A4A4A">${focos}</g><g mask="url(#focos)"><path class="avance" d="${vuelta(150, 150, 130)}" pathLength="100" stroke-dasharray="0 200"/></g>
-      <g class="eje"><circle cx="150" cy="150" r="110" fill="#FF2E93"/><circle cx="150" cy="150" r="98" fill="#0B0B0B"/><path d="${soportes}" stroke="#FF2E93" stroke-width="5"/><circle cx="150" cy="150" r="82" fill="none" stroke="#0B0B0B" stroke-width="7"/><circle cx="150" cy="150" r="58" fill="#FFE600"/></g>
-      <g class="aguja"></g><text class="cuenta" x="150" y="179" text-anchor="middle"></text></svg>`;
-  },
-  // El arco de neón de la rocola se llena mientras gira el disco.
-  rocola() {
-    const arco = r => `M${150 - r} 296V150A${r} ${r} 0 0 1 ${150 + r} 150V296`;
-    let surcos = ''; for (let r = 52; r < 94; r += 7) surcos += `<circle cx="150" cy="168" r="${r}"/>`;
-    return `<svg class="dial" viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="cromo" x2="1"><stop stop-color="#7C858C"/><stop offset=".25" stop-color="#F4F7F8"/><stop offset=".5" stop-color="#8E979E"/><stop offset=".75" stop-color="#FFF"/><stop offset="1" stop-color="#727B82"/></linearGradient><linearGradient id="neon" x2="1"><stop stop-color="#FF4D6D"/><stop offset=".5" stop-color="#FFC53D"/><stop offset="1" stop-color="#4CE0B3"/></linearGradient></defs>
-      <path d="${arco(146)}" fill="#2B060E" stroke="url(#cromo)" stroke-width="7"/><path d="${arco(126)}" fill="none" stroke="#5A1020" stroke-width="24"/><path class="avance halo" d="${arco(126)}" pathLength="100" stroke-dasharray="0 200"/><path class="avance" d="${arco(126)}" pathLength="100" stroke-dasharray="0 200"/><path d="${arco(131)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="${arco(108)}" fill="#170308" stroke="url(#cromo)" stroke-width="6"/>
-      <g class="disco"><circle cx="150" cy="168" r="96" fill="#0C0A0B"/><g fill="none" stroke="#39343A" stroke-width="1.500">${surcos}</g><path d="M150 168L112 82A94 94 0 0 1 150 74zM150 168l38 86a94 94 0 0 1-38 8z" fill="#fff" opacity=".13"/><circle cx="150" cy="168" r="44" fill="#E3213B"/><path d="M106 168a44 44 0 0 1 88 0z" fill="#FFF3D6"/></g>
-      <circle class="eje" cx="150" cy="168" r="30" fill="#170308"/><g class="aguja"></g><text class="cuenta" x="150" y="182" text-anchor="middle"></text></svg>`;
-  },
-};
+
+const cromo = id => `<linearGradient id="${id}" x2="1"><stop stop-color="#7C858C"/><stop offset=".25" stop-color="#F4F7F8"/><stop offset=".5" stop-color="#8E979E"/><stop offset=".75" stop-color="#FFF"/><stop offset="1" stop-color="#727B82"/></linearGradient>`;
+const neon = (id, x1, x2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="0" x2="${x2}" y2="0"><stop stop-color="#FF4D6D"/><stop offset=".5" stop-color="#FFC53D"/><stop offset="1" stop-color="#4CE0B3"/></linearGradient>`;
+function disco(x, y, r) {
+  let surcos = '';
+  for (let k = r * .54; k < r - 2; k += r * .073) surcos += `<circle cx="${x}" cy="${y}" r="${k.toFixed(1)}"/>`;
+  const p = (a, b) => `${(x + r * a).toFixed(1)} ${(y + r * b).toFixed(1)}`;
+  return `<g class="disco"><circle cx="${x}" cy="${y}" r="${r}" fill="#0C0A0B"/><g fill="none" stroke="#39343A" stroke-width="1.500">${surcos}</g><path d="M${x} ${y}L${p(-.4, -.9)}A${r} ${r} 0 0 1 ${p(0, -.98)}zM${x} ${y}L${p(.4, .9)}A${r} ${r} 0 0 1 ${p(0, .98)}z" fill="#fff" opacity=".13"/>
+    <circle cx="${x}" cy="${y}" r="${r * .46}" fill="#E3213B"/><path d="M${x - r * .46} ${y}a${r * .46} ${r * .46} 0 0 1 ${r * .92} 0z" fill="#FFF3D6"/></g>`;
+}
+
+/** El reloj: el arco de neón se llena con los segundos de la rola mientras gira el disco. */
+function dial() {
+  const arco = r => `M${150 - r} 296V150A${r} ${r} 0 0 1 ${150 + r} 150V296`;
+  const tubo = c => `<path class="avance ${c}" d="${arco(127)}" stroke="url(#neon)" pathLength="100" stroke-dasharray="0 200"/>`;
+  return `<svg class="dial" viewBox="0 0 300 300" aria-hidden="true"><defs>${cromo('cromo')}${neon('neon', 20, 280)}</defs>
+    <path d="${arco(146)}" fill="#2B060E" stroke="url(#cromo)" stroke-width="7"/><path d="${arco(127)}" fill="none" stroke="#5A1020" stroke-width="24"/>${tubo('halo')}${tubo('')}<path d="${arco(131)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="${arco(108)}" fill="#170308" stroke="url(#cromo)" stroke-width="6"/>
+    ${disco(150, 168, 96)}<circle cx="150" cy="168" r="30" fill="#170308"/><text class="cuenta" x="150" y="182" text-anchor="middle"></text></svg>`;
+}
+
+/** La rocola completa, para la entrada y la sala. */
+function rocola() {
+  const arco = (r, y) => `M${150 - r} ${y}V150A${r} ${r} 0 0 1 ${150 + r} 150V${y}`;
+  const tintas = ['#C92A6B', '#1F6FB0', '#C8501E', '#167A5E', '#6B3FA8', '#C4162E'];
+  const tiras = tintas.map((c, i) => { const x = 64 + (i % 2) * 88, y = 238 + Math.floor(i / 2) * 19; return `<rect x="${x}" y="${y}" width="84" height="16" rx="1.500" fill="#FFF6E2"/><path d="M${x} ${y}h20l5 8-5 8h-20z" fill="${c}"/><path d="M${x + 32} ${y + 5.5}h40M${x + 32} ${y + 10.5}h27" stroke="#2A0810" stroke-width="2"/>`; }).join('');
+  let teclas = '', reja = '';
+  for (let i = 0; i < 10; i++) teclas += `<rect x="${65 + i * 17.3}" y="300" width="14" height="13" rx="2.500" fill="${i % 5 === 2 ? '#E3213B' : '#FFF6E2'}" stroke="#7F8990"/>`;
+  for (let i = -5; i <= 5; i++) reja += `M${150 + i * 7} 328L${150 + i * 16} 386`;
+  return `<svg class="rocola" viewBox="0 0 300 408" aria-hidden="true"><defs>${cromo('cromo2')}${neon('neon2', 20, 280)}<linearGradient id="madera" x2="1"><stop stop-color="#5A0F1E"/><stop offset=".5" stop-color="#A3203A"/><stop offset="1" stop-color="#4A0A18"/></linearGradient></defs>
+    <path d="${arco(144, 394)}H6z" fill="url(#madera)" stroke="url(#cromo2)" stroke-width="7"/><path d="${arco(122, 340)}" fill="none" stroke="url(#neon2)" stroke-width="30" opacity=".3"/><path d="${arco(122, 340)}" fill="none" stroke="url(#neon2)" stroke-width="17"/><path d="${arco(126, 340)}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+    <path d="M16 340h26v10H16zM258 340h26v10h-26zM17 200h23v6H17zM260 200h23v6h-23z" fill="url(#cromo2)"/>
+    <path d="${arco(100, 322)}z" fill="#170308" stroke="url(#cromo2)" stroke-width="5"/><path d="M62 226V150a88 88 0 0 1 176 0v76z" fill="#3B0A16"/>${disco(150, 146, 72)}<circle cx="150" cy="146" r="4" fill="#170308"/>
+    <path d="M222 92l4 62-34 22" fill="none" stroke="url(#cromo2)" stroke-width="6" stroke-linejoin="round"/><circle cx="222" cy="92" r="9" fill="#DDE3E6" stroke="#7F8990" stroke-width="2"/><path d="M196 170l-14 10 5 7 14-10z" fill="#FFC53D"/>
+    <path d="M52 228h196v6H52z" fill="url(#cromo2)"/>${tiras}${teclas}<path d="M62 326h176l-8 62H70z" fill="#170308" stroke="url(#cromo2)" stroke-width="4"/><path d="${reja}" stroke="url(#cromo2)" stroke-width="4"/><circle cx="150" cy="357" r="17" fill="#E3213B" stroke="#F4F7F8" stroke-width="4"/><path d="M146 365v-16l10-3v15" fill="none" stroke="#FFF6E2" stroke-width="3"/><circle cx="143.500" cy="365" r="3.500" fill="#FFF6E2"/><circle cx="153.500" cy="361" r="3.500" fill="#FFF6E2"/>
+    <rect x="1" y="392" width="298" height="14" rx="5" fill="url(#cromo2)"/></svg>`;
+}
