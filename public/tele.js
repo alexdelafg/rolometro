@@ -74,7 +74,10 @@ function pintar(nuevo) {
   enSala ? pintarSala() : pintarMesa();
 }
 
-document.addEventListener('submit', ev => { ev.preventDefault(); location.search = `?sala=${encodeURIComponent($('#codigo').value.trim().toUpperCase())}`; });
+const entrar = () => { location.search = `?sala=${encodeURIComponent($('#codigo').value.replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase())}`; };
+document.addEventListener('submit', ev => { ev.preventDefault(); entrar(); });
+// Con la cuarta letra entra solo: los teclados de tele son lentos.
+$('#codigo').addEventListener('input', ev => { if (ev.target.value.replace(/[^a-z]/gi, '').length >= 4) entrar(); });
 document.addEventListener('click', async ev => {
   const boton = ev.target.closest('button');
   if (boton && boton.dataset.a === 'grande') return document.documentElement.requestFullscreen().catch(() => aviso('Esta pantalla no dejó ponerse completa.'));

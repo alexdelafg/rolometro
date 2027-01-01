@@ -153,23 +153,43 @@ class Spotify {
       if (turno !== this.turno) return ms;
       await lanzar().catch(x => { throw x.status === 404 ? new Error(dormida) : x; });
     }
-    // Los 15 segundos cuentan desde que de verdad suena, no desde que se pidió.
+    // Los 15 segundos cuentan desde que de verdad suena, no desde que se pidió. No todas las bocinas reportan
+    // bien: unas ignoran dónde empezar, otras no avanzan el contador o dan otra versión de la misma rola.
+    const termina = resta => { this.corte = setTimeout(() => this.callar(), resta); return resta; };
+    let desde = 0, antes = null, corregida = false;
+    const vistos = [];
     for (let i = 0; i < 24; i++) {
       await esperar(350);
       if (turno !== this.turno) return ms;
       const e = await this.api('GET', '/me/player');
-      const esEsta = e?.item && (e.item.uri === p.uri || e.item.linked_from?.uri === p.uri || norm(e.item.name) === norm(p.titulo));
-      if (e?.is_playing && esEsta && e.progress_ms > p.inicio) {
-        const resta = Math.max(ms / 2, ms - Math.max(0, e.progress_ms - p.inicio));
-        this.corte = setTimeout(() => this.callar(), resta);
-        return resta;
-      }
-      if (i === 8) {   // aceptó la orden pero sigue en silencio: un segundo intento
-        await despertar();
-        if (turno !== this.turno) return ms;
-        await lanzar().catch(x => { throw x.status === 404 ? new Error(dormida) : x; });
+      if (turno !== this.turno) return ms;
+      const esEsta = !!e?.item && (e.item.uri === p.uri || e.item.linked_from?.uri === p.uri || norm(e.item.name) === norm(p.titulo));
+      const va = e?.progress_ms ?? 0;
+      vistos.push(e ? `${e.is_playing ? 'suena' : 'callada'} ${va} ${esEsta ? 'esta' : 'otra'} ${e.device?.type || ''}` : 'nada');
+      if (e?.is_playing) {
+        if (esEsta && va > p.inicio) return termina(Math.max(ms / 2, ms - (va - p.inicio)));
+        desde ||= Date.now();
+        if (esEsta && !corregida && antes !== null && va > antes && va < p.inicio - 1500) {
+          // Empezó desde el principio: se le pide brincar a la parte que toca.
+          corregida = true;
+          await this.api('PUT', `/me/player/seek?position_ms=${p.inicio}&device_id=${encodeURIComponent(aqui)}`).catch(() => {});
+          desde = Date.now();
+          antes = null;
+          continue;
+        }
+        antes = esEsta ? va : null;
+        const lleva = Date.now() - desde;
+        if (lleva > (esEsta ? 1600 : 3000)) return termina(Math.max(ms / 2, ms - lleva));
+      } else {
+        desde = 0;
+        if (i === 8) {   // aceptó la orden pero sigue en silencio: un segundo intento
+          await despertar();
+          if (turno !== this.turno) return ms;
+          await lanzar().catch(x => { throw x.status === 404 ? new Error(dormida) : x; });
+        }
       }
     }
+    console.log(`Spotify no confirmó que suena. Inicio pedido: ${p.inicio}. Últimos reportes: ${vistos.slice(-4).join(' | ')}`);
     this.callar();
     throw new Error(dormida);
   }
