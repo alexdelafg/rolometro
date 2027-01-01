@@ -143,7 +143,7 @@ function panelControl(activo) {
   ].filter(Boolean).join('');
   return plegable('control', 'Controles de la partida', `<div class="fila">${botones}</div>${e.fuente === 'spotify' && e.fase !== 'final' ? `<p style="margin:14px 0 6px"><strong>La siguiente rola empieza desde</strong></p>${seg('parte', e.ajustes.parte, [['sorpresa', 'Una parte sorpresa'], ['inicio', 'El principio']])}` : ''}${e.fase === 'listo' && e.fuente === 'spotify' && !e.error ? panelBocina() : ''}
     ${e.fase === 'final' ? '' : `<p style="margin:14px 0 6px"><strong>Qué canciones salen</strong></p><div class="opciones">${opcionesMusica()}</div><p class="nota" style="margin:8px 0 14px">${e.mazo} canciones en el mazo. La que sigue ya está lista: el cambio se nota en la otra.</p>`}
-    <ul class="ajustar">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span><b>${esc(j.nombre)}</b><span>${plural(j.fichas, 'ficha', 'fichas')}</span><button data-ficha="-1" data-n="${j.n}" aria-label="Quitar ficha a ${esc(j.nombre)}">−</button><button data-ficha="1" data-n="${j.n}" aria-label="Dar ficha a ${esc(j.nombre)}">+</button>${j.n === e.yo ? '' : `<button data-quitar="${j.n}" aria-label="Sacar a ${esc(j.nombre)}">✕</button>`}</li>`).join('')}</ul>`);
+    <ul class="ajustar">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}">${cara(j)}<b>${esc(j.nombre)}</b><span>${plural(j.fichas, 'ficha', 'fichas')}</span><button data-ficha="-1" data-n="${j.n}" aria-label="Quitar ficha a ${esc(j.nombre)}">−</button><button data-ficha="1" data-n="${j.n}" aria-label="Dar ficha a ${esc(j.nombre)}">+</button>${j.n === e.yo ? '' : `<button data-quitar="${j.n}" aria-label="Sacar a ${esc(j.nombre)}">✕</button>`}</li>`).join('')}</ul>`);
 }
 
 // ---------- Spotify en el navegador de quien tiene el control ----------
@@ -185,6 +185,7 @@ function pintar(nuevo) {
   e = nuevo;
   const yo = e.jugadores.find(j => j.n === e.yo);
   if (!yo) return olvidar('Ya no estás en la partida.');
+  recordarCara(yo);
   const mando = e.anfitrion === e.yo, jefe = e.jugadores.find(j => j.n === e.anfitrion);
   if (mando && e.fuente === 'spotify' && e.spotify?.conectado) prepararSpotify();
   const clave = `${e.ronda}|${e.fase === 'adivina' ? 'a' : e.fase === 'robo' ? 'r' : 'x'}`;
@@ -196,24 +197,26 @@ function pintar(nuevo) {
   const activo = e.jugadores.find(j => j.n === e.activo);
   const meToca = activo ? activo === yo : true;
   const nombre = n => e.jugadores.find(j => j.n === n)?.nombre || 'Alguien';
+  const caraDe = (n, clase) => { const j = e.jugadores.find(x => x.n === n); return j ? cara(j, clase) : ''; };
   const comprable = yo.fichas >= e.costoCarta && yo.linea.length < e.ajustes.meta - 1;
   const comprar = comprable ? `<button class="boton suave" data-a="comprar">Cambiar ${e.costoCarta} fichas por una carta</button>` : '';
 
   let arriba = '', campos = '', medio = '', abajo = '', control = '', pie = '';
-  const cabeza = `<div class="cabeza" style="--c:${yo.color}"><div><strong>${esc(yo.nombre)}</strong>${e.fase === 'sala' ? '' : `${fichas(yo.fichas, e.fichasMax)}<span>${yo.linea.length} de ${e.ajustes.meta}</span>`}</div></div>`;
+  const cabeza = `<div class="cabeza" style="--c:${yo.color}"><div><button class="micara" data-a="cara" aria-label="Cambiar mi cara">${cara(yo)}</button><strong>${esc(yo.nombre)}</strong>${e.fase === 'sala' ? '' : `${fichas(yo.fichas, e.fichasMax)}<span>${yo.linea.length} de ${e.ajustes.meta}</span>`}</div></div>`;
 
   if (e.fase === 'sala') {
-    const gente = `<ul class="gente">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span>${esc(j.nombre)}${mando && j !== yo ? `<button class="quitar" data-quitar="${j.n}" aria-label="Quitar a ${esc(j.nombre)}">✕</button>` : ''}</li>`).join('')}</ul>`;
+    const gente = `<ul class="gente">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}">${cara(j)}${esc(j.nombre)}${mando && j !== yo ? `<button class="quitar" data-quitar="${j.n}" aria-label="Quitar a ${esc(j.nombre)}">✕</button>` : ''}</li>`).join('')}</ul>`;
+    const retrato = `<div class="panel retrato">${cara(yo, 'grande')}<div><h2>${yo.foto ? '¡Qué guapura!' : 'Ponte cara'}</h2><p class="nota">${yo.foto ? 'Así te van a ver todos.' : 'Tómate una selfie y se vuelve caricatura.'}</p><button class="boton suave" data-a="cara">${yo.foto ? 'Cambiar mi cara' : 'Hacer mi caricatura'}</button></div></div>`;
     if (mando) {
       arriba = invitar();
-      medio = `<div class="panel"><h2>${plural(e.jugadores.length, 'jugador', 'jugadores')}</h2>${gente}</div>`;
+      medio = `${retrato}<div class="panel"><h2>${plural(e.jugadores.length, 'jugador', 'jugadores')}</h2>${gente}</div>`;
       abajo = panelMusica();
       control = panelReglas();
       const falta = e.fuente === 'muestras' ? !e.bocinas && 'Falta activar el sonido' : !e.spotify.conectado ? 'Falta conectar Spotify' : !e.spotify.dispositivo && 'Falta elegir dónde suena';
       pie = `<div><button class="boton" data-a="empezar" ${falta ? 'disabled' : ''}>${falta || 'Empezar'}</button></div>`;
     } else {
       arriba = `<h1>Ya estás dentro</h1><p style="margin-top:10px">Espera a que ${esc(jefe.nombre)} empiece la partida.</p>`;
-      medio = gente;
+      medio = `${retrato}<div style="height:16px"></div>${gente}`;
       abajo = interruptor();
       control = `<div class="fila"><button class="boton suave" data-a="compartir">Invitar a alguien más</button><button class="boton suave" data-a="salir">Salir</button></div>`;
     }
@@ -267,13 +270,13 @@ function pintar(nuevo) {
     const titulo = gane ? (mia.robo ? '¡Se la robaste!' : '¡Le atinaste!') : mia ? 'No era ahí' : r.ganoCarta.length ? `Carta para ${esc(juntar(r.ganoCarta.map(g => nombre(g.n))))}` : 'Nadie se la llevó';
     arriba = `<h1>${titulo}</h1>`;
     medio = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
-      <ul class="jugadas">${r.jugadas.map(x => `<li>${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
+      <ul class="jugadas">${r.jugadas.map(x => `<li>${caraDe(x.n)}${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
     abajo = `${linea(yo.linea, undefined, gane ? gane.pos : -1)}<div style="margin-top:12px">${comprar}</div>`;
     if (meToca || mando || !activo.conectado) pie = `<div><button class="boton" data-a="siguiente">${e.jugadores.some(j => j.linea.length >= e.ajustes.meta) ? 'Ver quién ganó' : 'Siguiente'}</button></div>`;
 
   } else if (e.fase === 'final') {
     const gano = e.ganadores.includes(yo.n);
-    arriba = `<div class="ganador"><h1>${gano ? '¡Ganaste!' : `${e.ganadores.length > 1 ? 'Ganaron' : 'Ganó'} ${esc(juntar(e.ganadores.map(nombre)))}`}</h1></div><p style="margin-top:16px">Así quedó tu línea del tiempo.${mando ? '' : ` La revancha la arma ${esc(jefe.nombre)}.`}</p>`;
+    arriba = `<div class="ganador">${e.ganadores.map(n => caraDe(n, 'grande')).join('')}<h1>${gano ? '¡Ganaste!' : `${e.ganadores.length > 1 ? 'Ganaron' : 'Ganó'} ${esc(juntar(e.ganadores.map(nombre)))}`}</h1></div><p style="margin-top:16px">Así quedó tu línea del tiempo.${mando ? '' : ` La revancha la arma ${esc(jefe.nombre)}.`}</p>`;
     medio = linea(yo.linea);
     if (mando) pie = '<div><button class="boton suave" data-a="terminar">Cambiar reglas</button><button class="boton" data-a="empezar">Revancha</button></div>';
   }
@@ -310,6 +313,7 @@ document.addEventListener('click', async ev => {
   if (ficha) return accion('ficha', { n: +n, d: +ficha });
   if (quitar) { if (confirm(`¿Sacar a ${e.jugadores.find(j => j.n === +quitar)?.nombre} del juego?`)) accion('quitar', { n: +quitar }); return; }
   if (a === 'sonido') return cambiarSonido();
+  if (a === 'cara') return abrirCara();
   if (a === 'compartir') return compartir();
   if (a === 'muestras') return pasarAMuestras();
   if (a === 'destrabar') { reproductor?.activateElement?.(); reproductor?.resume?.().catch(() => {}); return; }

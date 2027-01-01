@@ -134,3 +134,5 @@ const enlace = sala => `${location.origin}/?sala=${sala}`;
 const teclas = codigo => `<span class="codigo">${[...codigo].map(l => `<i>${l}</i>`).join('')}</span>`;
 /** "Ana, Beto y Caro" */
 const juntar = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`;
+/** La cara de un jugador: su selfie hecha dibujo o su monito. */
+const cara = (j, clase) => `<span class="cara ${clase || ''}" style="--c:${j.color}">${j.foto ? `<img src="/cara?sala=${e.sala}&v=${j.foto}" alt="">` : `<svg viewBox="0 0 300 300" aria-hidden="true">${monito(j.n, j.color)}</svg>`}</span>`;

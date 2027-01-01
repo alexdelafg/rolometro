@@ -113,6 +113,10 @@ class Juego {
     return j;
   }
 
+  /** La cara ya dibujada (o null para quitarla). Vive solo mientras la persona esté en la sala. */
+  retratar(j, datos) { j.foto = datos ? { v: randomBytes(8).toString('hex'), datos } : null; this.avisar(); }
+  retrato(v) { return this.jugadores.find(j => j.foto && j.foto.v === v)?.foto.datos; }
+
   buscar(id) { return this.jugadores.find(j => j.id === id); }
   get activo() { return this.ajustes.modo === 'turnos' ? this.jugadores[this.turno] : null; }
 
@@ -480,7 +484,7 @@ class Juego {
       costoCarta: COSTO_CARTA, fichasMax: FICHAS_MAX,
       mazo: esAnfitrion ? this.filtradas().length : undefined,
       jugadores: this.jugadores.map(j => ({
-        n: j.n, nombre: j.nombre, color: j.color, fichas: j.fichas, conectado: j.conectado,
+        n: j.n, nombre: j.nombre, color: j.color, foto: j.foto ? j.foto.v : null, fichas: j.fichas, conectado: j.conectado,
         confirmado: j.confirmado, paso: j.paso,
         lugar: (j === this.activo || j === yo) ? j.borrador.lugar ?? null : null,
         linea: j.linea.map(c => ({ anio: c.anio, titulo: c.titulo, artista: c.artista, categoria: c.categoria })),

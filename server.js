@@ -13,6 +13,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; ch
 const MAX_SALAS = 200;
 const MAX_PANTALLAS = 40;
 const HORAS_SIN_NADIE = 3;
+const MAX_FOTO = 60000;   // bytes del dibujo de cada quien
 
 function leerCanciones() {
   const buenas = [];
@@ -122,6 +123,13 @@ const deJugador = {
   siguiente: (s, j) => { const g = s.juego; if (!g.activo || g.activo === j || s.esAnfitrion(j) || !g.activo.conectado) g.siguiente(); },
   salir: (s, j) => s.juego.quitar(j.n),
   control: (s, j) => s.juego.tomarControl(j),
+  foto: (s, j, d) => {
+    if (d.foto === null) return s.juego.retratar(j, null);
+    const [, base64] = /^data:image\/jpeg;base64,([A-Za-z0-9+/]+={0,2})$/.exec(String(d.foto)) || [];
+    const datos = Buffer.from(base64 || '', 'base64');
+    if (datos.length < 100 || datos.length > MAX_FOTO || datos.readUInt16BE(0) !== 0xFFD8) throw new Error('No pude guardar esa foto. Intenta con otra.');
+    s.juego.retratar(j, datos);
+  },
   estoy: () => {},
 };
 
@@ -178,11 +186,11 @@ function origen(req) {
   return `${proto}://${req.headers.host}`;
 }
 
-function leerJson(req) {
+function leerJson(req, tope = 10000) {
   return new Promise((bien, mal) => {
     let t = '';
     req.setEncoding('utf8');
-    req.on('data', c => { t += c; if (t.length > 10000) { mal(new Error('Demasiado largo.')); req.destroy(); } });
+    req.on('data', c => { t += c; if (t.length > tope) { mal(new Error('Demasiado largo.')); req.destroy(); } });
     req.on('end', () => { try { const d = JSON.parse(t || '{}'); bien(d && typeof d === 'object' ? d : {}); } catch { mal(new Error('Mensaje inválido.')); } });
     req.on('error', mal);
   });
@@ -193,7 +201,7 @@ const redirigir = (res, a) => { res.writeHead(302, { location: a, 'cache-control
 
 async function accion(req, res, nombre) {
   if (!String(req.headers['content-type']).startsWith('application/json')) return responder(res, 415, { error: 'Mensaje inválido.' });
-  const d = await leerJson(req);
+  const d = await leerJson(req, nombre === 'foto' ? MAX_FOTO * 2 : undefined);
   if (nombre === 'crear') {
     const s = crearSala();
     try { return responder(res, 200, { sala: s.codigo, id: s.juego.entrar(d.nombre).id }); } catch (e) { s.cerrar(); throw e; }
@@ -234,13 +242,20 @@ async function atender(req, res) {
     const m = /^\/jugar\/([a-z]+)$/.exec(ruta);
     return m ? accion(req, res, m[1]) : responder(res, 404, { error: 'No existe.' });
   }
-  if (ruta === '/salud') return responder(res, 200, { bien: true });
+  // `jugando` deja ver si hay una partida abierta antes de publicar una versión nueva.
+  if (ruta === '/salud') return responder(res, 200, { bien: true, jugando: [...salas.values()].reduce((n, s) => n + s.pantallas.size, 0) });
   if (ruta === '/eventos') {
     const s = buscarSala(url.searchParams.get('sala'));
     const id = url.searchParams.get('id');
     const j = s && id ? s.juego.buscar(id) : null;
     if (!s || (id && !j)) { res.writeHead(204); return res.end(); }   // 204: el navegador deja de reintentar
     return abrirEventos(req, res, s, j, url.searchParams);
+  }
+  if (ruta === '/cara') {
+    const s = buscarSala(url.searchParams.get('sala')), datos = s && s.juego.retrato(url.searchParams.get('v'));
+    if (!datos) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': datos.length, 'x-content-type-options': 'nosniff', 'cache-control': 'private, max-age=86400' });
+    return res.end(datos);
   }
   if (ruta === '/callback') return volverDeSpotify(req, res, url.searchParams);
 

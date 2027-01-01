@@ -17,10 +17,11 @@ function pedirCodigo(nota = '') {
 function pintarSala() {
   pinta('rocola', rocola());
   pinta('union', `<div class="union">${qr(enlace(e.sala))}<div><p>Escanea con tu celular, o entra a</p><p class="url">${esc(location.host)}</p><p>y escribe el código</p>${teclas(e.sala)}</div></div><div class="fila">${botonGrande()}${botonSonido()}</div>`);
-  pinta('gente', `<h2>Ya están</h2><ul class="gente">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span>${esc(j.nombre)}</li>`).join('')}</ul>`);
+  pinta('gente', `<h2>Ya están</h2><ul class="gente">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}">${cara(j)}${esc(j.nombre)}</li>`).join('')}</ul>`);
 }
 
 // ---------- mesa ----------
+const caraDe = (n, clase) => { const j = e.jugadores.find(x => x.n === n); return j ? cara(j, clase) : ''; };
 const nombre = n => esc((e.jugadores.find(j => j.n === n) || { nombre: 'Alguien' }).nombre);
 
 function pintarMesa() {
@@ -31,7 +32,7 @@ function pintarMesa() {
   const marco = h => `${dial()}<div class="dicho">${h}</div>`;
   const falla = e.error ? `<p class="falla">${esc(e.error)}</p>` : '';
   if (e.fase === 'listo' || e.fase === 'cargando') {
-    escena = marco(`<h1>${activo ? `Le toca a ${esc(activo.nombre)}` : '¿Todos listos?'}</h1><p>${e.fase === 'cargando' ? 'Buscando la rola…' : activo ? 'Pon la rola desde tu celular cuando haya silencio.' : 'Cualquiera puede poner la rola desde su celular.'}</p>${falla}`);
+    escena = (activo && e.fase === 'listo' ? h => `${cara(activo, 'enorme')}<div class="dicho">${h}</div>` : marco)(`<h1>${activo ? `Le toca a ${esc(activo.nombre)}` : '¿Todos listos?'}</h1><p>${e.fase === 'cargando' ? 'Buscando la rola…' : activo ? 'Pon la rola desde tu celular cuando haya silencio.' : 'Cualquiera puede poner la rola desde su celular.'}</p>${falla}`);
   } else if (e.fase === 'adivina') {
     const van = e.jugadores.filter(j => j.confirmado).length;
     escena = marco(`<h1>¿De qué año es?</h1><p>${activo ? `${esc(activo.nombre)} la acomoda en su línea.` : `Ya confirmaron ${van} de ${e.jugadores.length}.`}</p><span data-limite></span>${falla}`);
@@ -41,16 +42,15 @@ function pintarMesa() {
     const r = e.resultado, g = r.ganoCarta;
     const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.some(x => x.n === g[0].n && x.bien && x.robo) ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
     escena = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
-      <div class="dicho"><h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
+      <div class="dicho"><h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${caraDe(x.n)}${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
   } else {
-    escena = `<div class="dicho ganador"><p>La partida es de</p><h1>${juntar(e.ganadores.map(nombre))}</h1></div>`;
+    escena = `<div class="dicho ganador"><div class="caras">${e.ganadores.map(n => caraDe(n, 'grande')).join('')}</div><p>La partida es de</p><h1>${juntar(e.ganadores.map(nombre))}</h1></div>`;
   }
   pinta('escena', escena);
 
   const estado = j => !j.conectado ? 'sin conexión' : e.fase === 'adivina' && !activo ? (j.confirmado ? 'listo' : 'pensando') : e.fase === 'robo' && j !== activo ? (e.robos.some(r => r.n === j.n) ? 'apostó' : j.paso ? 'pasa' : 'decide') : '';
-  pinta('marcador', `<ul class="marcador${e.jugadores.length > 6 ? ' muchos' : ''}">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}" style="--c:${j.color}">
-    <div class="arriba"><span class="nombre">${esc(j.nombre)}</span><span class="num">${j.linea.length}<small> de ${a.meta}</small></span></div>
-    <div class="abajo">${fichas(j.fichas, e.fichasMax)}<span class="est">${estado(j)}</span></div></li>`).join('')}</ul>`);
+  pinta('marcador', `<ul class="marcador${e.jugadores.length > 6 ? ' muchos' : ''}">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}" style="--c:${j.color}">${cara(j)}<div class="datos"><div class="arriba"><span class="nombre">${esc(j.nombre)}</span><span class="num">${j.linea.length}<small> de ${a.meta}</small></span></div>
+    <div class="abajo">${fichas(j.fichas, e.fichasMax)}<span class="est">${estado(j)}</span></div></div></li>`).join('')}</ul>`);
 
   const quien = e.fase === 'final' ? e.jugadores.find(j => j.n === e.ganadores[0]) : activo;
   if (!quien) {

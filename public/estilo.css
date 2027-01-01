@@ -41,6 +41,11 @@ input::placeholder { color: #7A5A60; opacity: 1; }
 .fichas i.si { border: 2px solid #8A5A00; background: radial-gradient(circle, #B97A00 0, #B97A00 15%, #FFD766 20%, #FFD766 38%, #E09A12 44%); }
 .punto { display: inline-block; width: 16px; height: 16px; border-radius: 50%; flex: none; border: 2px solid #FFF6E2; margin-right: 8px; }
 
+/* caras */
+.cara { display: inline-block; flex: none; width: 30px; height: 30px; border-radius: 26%; overflow: hidden; border: 2px solid #FFF6E2; background: var(--c); vertical-align: middle; } .cara img, .cara svg { display: block; width: 100%; height: 100%; }
+.cara.grande { width: 112px; height: 112px; border: 4px solid #FFF6E2; box-shadow: 0 0 0 5px var(--c), 0 0 24px #FFB02066; }
+.gente .cara { margin-right: 9px; } .jugadas .cara { margin-right: 8px; } .ganador .cara { margin: 6px 12px 20px; }
+
 /* el reloj: arco de neón y disco */
 .dial, .rocola { display: block; width: 100%; }
 .avance { fill: none; stroke-width: 15; } .halo { stroke-width: 26; opacity: .35; }
@@ -130,6 +135,17 @@ details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weigh
 .ajustar { list-style: none; padding: 0; margin-top: 14px; display: grid; gap: 6px; } .ajustar li { display: flex; align-items: center; gap: 8px; } .ajustar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ajustar button { min-width: 44px; min-height: 44px; border-radius: 6px; background: #4A0E1C; border: 2px solid var(--borde); font-weight: 700; }
 
+/* la cara propia y su editor */
+.micara { padding: 0; background: none; border: 0; min-width: 44px; min-height: 44px; display: grid; place-items: center; margin: -4px 0; } .micara .cara { width: 42px; height: 42px; border-color: var(--c); }
+.retrato { display: flex; align-items: center; gap: 22px; } .retrato h2 { margin-bottom: 2px; } .retrato .boton { margin-top: 10px; } .retrato + .panel { margin-top: 1.2em; }
+.con-editor { overflow: hidden; }
+.editor { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 15; overflow-y: auto; -webkit-overflow-scrolling: touch; background: radial-gradient(circle at 50% 0, #5E0F22, #1D040A 70%); } .editor[hidden] { display: none; }
+.hoja { max-width: 520px; margin: 0 auto; padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); display: grid; gap: 16px; } .hoja h2 { text-align: center; }
+.lienzo { position: relative; width: 264px; height: 264px; margin: 0 auto; border-radius: 26%; overflow: hidden; border: 5px solid #E9EEF0; box-shadow: 0 0 28px #FFB02088; } .lienzo canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.guia { position: absolute; left: 27%; top: 23%; width: 46%; height: 60%; border: 3px dashed #FFFFFFB0; border-radius: 50%; pointer-events: none; }
+.centro { justify-content: center; } .boton input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; } .boton:focus-within { outline: 3px solid var(--ambar); outline-offset: 2px; }
+.zoom { display: flex; align-items: center; gap: 12px; margin-top: 8px; font-weight: 700; } .zoom input { flex: 1; min-height: 44px; accent-color: #FFB020; }
+
 /* ---------- tele ----------
    Todo va en em y el em sale del tamaño de la pantalla (16:9 o lo que quepa), así se ve igual en cualquier tele.
    Sin gap en flex ni clamp(): las teles de antes de 2022 no los entienden. */
@@ -157,6 +173,9 @@ details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weigh
 .marcador li.toca { background: linear-gradient(#FFE08A, #FFB020); box-shadow: 0 0 1.5em #FFB020AA; }
 .marcador .arriba, .marcador .abajo { display: flex; align-items: center; } .marcador .nombre { flex: 1; min-width: 0; font-weight: 700; font-size: 1.15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .marcador .num { font-size: 1.5em; margin-left: .3em; } .marcador .num small { font: 500 .55em Rubik, sans-serif; } .marcador .abajo { min-height: 1.5em; font-size: .95em; } .marcador .est { flex: 1; text-align: right; font-weight: 700; }
+.tele .cara { width: 1.9em; height: 1.9em; border-width: .14em; } .tele .gente .cara { width: 2.1em; height: 2.1em; margin: -.25em .5em -.25em -.35em; } .tele .jugadas .cara { margin-right: .5em; }
+.tele .cara.grande { width: 8.5em; height: 8.5em; margin: 0 .6em; } .tele .cara.enorme { width: 20em; height: 20em; margin: 0; border: .4em solid #E9EEF0; box-shadow: 0 0 0 .4em var(--c), 0 0 3em #FFB02088; }
+.marcador li { display: flex; align-items: center; } .marcador .cara { width: 2.7em; height: 2.7em; margin: 0 .6em 0 -.25em; border-color: #1D040A; } .marcador .datos { flex: 1; min-width: 0; } .muchos .datos { display: flex; align-items: center; } .marcador.muchos .cara { width: 1.6em; height: 1.6em; margin: 0 .45em 0 -.3em; }
 .tele .fichas i { width: 1.05em; height: 1.05em; margin-right: .25em; }
 .marcador.muchos { grid-gap: .3em; } .muchos li { display: flex; align-items: center; padding: 0 .6em; min-height: 2em; } .muchos .arriba { flex: 1; min-width: 0; } .muchos .nombre { font-size: 1em; } .muchos .num { font-size: 1.25em; } .muchos .abajo { margin-left: .6em; } .muchos .est { display: none; } .muchos .fichas i { width: .75em; height: .75em; margin-right: .1em; }
 .cinta { grid-column: 1 / -1; min-width: 0; } .cinta h2 { font-size: 1.7em; margin-bottom: .25em; }

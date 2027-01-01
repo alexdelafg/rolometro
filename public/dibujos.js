@@ -62,3 +62,13 @@ function rocola() {
     <path d="M52 228h196v6H52z" fill="url(#cromo2)"/>${tiras}${teclas}<path d="M62 326h176l-8 62H70z" fill="#170308" stroke="url(#cromo2)" stroke-width="4"/><path d="${reja}" stroke="url(#cromo2)" stroke-width="4"/><circle cx="150" cy="357" r="17" fill="#E3213B" stroke="#F4F7F8" stroke-width="4"/><path d="M146 365v-16l10-3v15" fill="none" stroke="#FFF6E2" stroke-width="3"/><circle cx="143.500" cy="365" r="3.500" fill="#FFF6E2"/><circle cx="153.500" cy="361" r="3.500" fill="#FFF6E2"/>
     <rect x="1" y="392" width="298" height="14" rx="5" fill="url(#cromo2)"/></svg>`;
 }
+
+// ---------- caras ----------
+/** El monito de quien no tiene selfie: un disco con cara. Cambia de ojos y boca según el número. */
+function monito(n, color) {
+  const t = 'stroke="#1D040A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+  const pupila = [[0, 0], [5, 3], [-5, -4], [0, 7]][n % 4];
+  const ojo = x => `<ellipse cx="${x}" cy="145" rx="19" ry="${[22, 17, 24][n % 3]}" fill="#fff" ${t}/><circle cx="${x + pupila[0]}" cy="${145 + pupila[1]}" r="8" fill="#1D040A"/>`;
+  const boca = [`<path d="M112 200q38 40 76 0z" fill="#A80F26" ${t}/>`, `<path d="M116 206q34 22 70-8" fill="none" ${t}/>`, `<ellipse cx="150" cy="212" rx="17" ry="20" fill="#A80F26" ${t}/>`, `<path d="M110 198h80q-4 32-40 32t-40-32z" fill="#fff" ${t}/><path d="M130 199v28M150 199v31M170 199v28" stroke="#1D040A" stroke-width="3"/>`, `<path d="M114 212q18-16 36 0t36 0" fill="none" ${t}/>`][n % 5];
+  return `<rect width="300" height="300" fill="${color}"/><circle cx="150" cy="168" r="118" fill="#1D040A"/><circle cx="150" cy="168" r="106" fill="none" stroke="#5A4048" stroke-width="2"/><circle cx="150" cy="168" r="97" fill="none" stroke="#5A4048" stroke-width="2"/><circle cx="150" cy="168" r="86" fill="#FFE2B0" ${t}/>${ojo(116)}${ojo(184)}<circle cx="92" cy="184" r="11" fill="#FF8A7A"/><circle cx="208" cy="184" r="11" fill="#FF8A7A"/>${boca}`;
+}
