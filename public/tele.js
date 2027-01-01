@@ -22,6 +22,7 @@ function pintarSala() {
 
 // ---------- mesa ----------
 const caraDe = (n, clase) => { const j = e.jugadores.find(x => x.n === n); return j ? cara(j, clase) : ''; };
+const monoDe = n => { const j = e.jugadores.find(x => x.n === n); return j ? mono(j) : ''; };
 const nombre = n => esc((e.jugadores.find(j => j.n === n) || { nombre: 'Alguien' }).nombre);
 
 function pintarMesa() {
@@ -40,14 +41,14 @@ function pintarMesa() {
     escena = marco(`<h1>¿Alguien se la roba?</h1><p>Si crees que ${esc(activo.nombre)} falló, reta desde tu celular. Pueden retar todos.</p><span data-limite></span>`);
   } else if (e.fase === 'mini') {
     const m = e.mini, res = m.fin ? resultadoMini() : null;
-    escena = `<div class="dicho">${m.fin ? `<div class="caras">${m.ganadores.map(n => caraDe(n, 'grande')).join('')}</div><h1>${res[0]}</h1><p>${res[1]}</p>` : `<p>Minijuego · cada quien en su celular</p><h1>${MINIS[m.cual][0]}</h1><p>${MINIS[m.cual][1]}</p><p class="premio">${premioMini(m)}</p><span data-limite></span>`}</div>${tablaMini()}`;
+    escena = `<div class="dicho">${m.fin ? `<div class="caras n${Math.min(5, m.ganadores.length)}">${m.ganadores.slice(0, 5).map(monoDe).join('')}</div><h1>${res[0]}</h1><p>${res[1]}</p>` : `<p>Minijuego · cada quien en su celular</p><h1>${MINIS[m.cual][0]}</h1><p>${MINIS[m.cual][1]}</p><p class="premio">${premioMini(m)}</p><span data-limite></span>`}</div>${tablaMini()}`;
   } else if (e.fase === 'revelar') {
     const r = e.resultado, g = r.ganoCarta;
     const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.some(x => x.n === g[0].n && x.bien && x.robo) ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
     escena = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
-      <div class="dicho">${g.length ? `<div class="caras">${g.slice(0, 4).map(x => caraDe(x.n, 'mediana')).join('')}</div>` : ''}<h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${caraDe(x.n)}${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
+      <div class="dicho">${g.length ? `<div class="caras carta n${Math.min(4, g.length)}">${g.slice(0, 4).map(x => monoDe(x.n)).join('')}</div>` : ''}<h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${caraDe(x.n)}${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
   } else {
-    escena = `<div class="dicho ganador"><div class="caras">${e.ganadores.map(n => caraDe(n, 'grande')).join('')}</div><p>La partida es de</p><h1>${juntar(e.ganadores.map(nombre))}</h1></div>`;
+    escena = `<div class="dicho ganador"><div class="caras n${Math.min(5, e.ganadores.length)}">${e.ganadores.slice(0, 5).map(monoDe).join('')}</div><p>La partida es de</p><h1>${juntar(e.ganadores.map(nombre))}</h1></div>`;
   }
   pinta('escena', escena);
 

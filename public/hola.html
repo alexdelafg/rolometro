@@ -41,7 +41,7 @@
 .demo .linea { text-align: left; margin-top: 12px; }
 .demo .hueco { min-height: 54px; font-weight: 700; font-size: 1.05em; background: #4A0E1C; animation: focos .7s ease-in-out infinite alternate; }
 .demo .carta-grande { width: 210px; margin: 6px auto 0; border-radius: 110px 110px 8px 8px; } .demo .cuadro { height: 130px; } .demo .cuadro .dib { padding: 16px 0 4px; } .demo .pie-carta .anio { font-size: 52px; line-height: 1; }
-.festejo-demo { margin-top: 18px; } .festejo-demo .cara { display: block; margin: 16px auto 14px; }
+.festejo-demo { margin-top: 18px; } #monito { display: block; margin: 12px 0 4px; }
 .demo .pasos { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
 .juegos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0; }
 .juegos button { min-height: 40px; padding: 4px 12px; border-radius: 20px; background: #4A0E1C; border: 2px solid var(--borde); } .juegos .on { background: linear-gradient(#FFE08A, #FFB020); border-color: #FFE9B0; color: var(--tinta); font-weight: 700; }
@@ -118,7 +118,7 @@
       <img src="fotos/cara-2.jpg" width="360" height="361" loading="lazy" alt="Foto en pop art con corona y lentes oscuros">
       <img src="fotos/cara-3.jpg" width="360" height="361" loading="lazy" alt="Foto vuelta caricatura con afro y lentes de corazón">
     </div>
-    <p>Tu selfie se vuelve <strong>caricatura</strong> con sombrero, lentes o bigote. (Aquí posó un mapache.) Y cuando ganas, <strong>tu cara baila</strong>: hay 22 pasos, del Caballo dorado al Moonwalk.</p>
+    <p>Tu selfie se vuelve <strong>caricatura</strong> con sombrero, lentes o bigote. (Aquí posó un mapache.) Y cada que ganas una carta, <strong>tu monito baila con tu cara</strong>: hay 22 pasos, del Caballo dorado al Moonwalk.</p>
     <img class="cel-foto" src="fotos/gana.jpg" width="560" height="1034" loading="lazy" alt="El celular de quien ganó la carta: su monito baila y elige el paso de baile.">
   </section>
 
@@ -161,7 +161,7 @@
     { n: 2, anio: 2017, titulo: 'Despacito', artista: 'Luis Fonsi', categoria: 'urbano' },
     { n: 3, anio: 1990, titulo: 'Rayando el sol', artista: 'Maná', categoria: 'rock' },
   ];
-  const BAILES = { cumbia: 'Cumbia', caballo: 'Caballo dorado', moonwalk: 'Moonwalk', robot: 'El robot', quebradita: 'Quebradita', trompo: 'Trompo', headbang: 'Headbang', maroma: 'Maroma', terremoto: 'Terremoto' };
+  const BAILES = { cumbia: 'Cumbia', caballo: 'Caballo dorado', moonwalk: 'Moonwalk', robot: 'El robot', quebradita: 'Quebradita', trompo: 'Trompo', headbang: 'Headbang', maroma: 'Maroma', zapateado: 'Zapateado', disco: 'Fiebre disco' };
   const MINIS = { topos: 'Topos', pinata: 'Piñata', carritos: 'Carritos', pajarito: 'Pajarito', memorama: 'Memorama' };
   const AYUDA = { topos: 'Pégale a los topos, no a las bombas', pinata: '¡Dale a la piñata!', carritos: 'Toca izquierda o derecha', pajarito: 'Toca para aletear', memorama: 'Busca los pares' };
   const PASOS = 5, DURA = 12;
@@ -172,6 +172,7 @@
 
   const discoSvg = `<svg viewBox="0 0 200 200" aria-hidden="true">${disco(100, 100, 98)}</svg>`;
   const barras = '<span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  const bailarin = () => figura(`<span class="cara" style="--c:#E3213B"><svg viewBox="0 0 300 300" aria-hidden="true">${monito(2, '#E3213B')}</svg></span>`, '#E3213B', baile);
   const lugarBueno = () => BASE.filter(c => c.anio < rola.anio).length;
   const textoHueco = i => i === 0 ? `Antes de ${BASE[0].anio}` : i === BASE.length ? `Después de ${BASE[i - 1].anio}` : `Entre ${BASE[i - 1].anio} y ${BASE[i].anio}`;
   const carta = c => `<li class="carta" ${decada(c)}><span class="anio">${c.anio}</span><span class="txt">${c.titulo}<small>${c.artista}</small></span></li>`;
@@ -211,7 +212,7 @@
         <div class="carta-grande" ${decada(rola)}><div class="cuadro">${dibujo(rola)}</div><div class="pie-carta"><span class="anio">${rola.anio}</span><b>${rola.titulo}</b>${rola.artista}</div></div>
         ${bien ? `<div class="festejo-demo"><p><strong>Te quedas la carta</strong> y tu monito baila. Elige su paso:</p>
           <div class="pasos">${Object.keys(BAILES).map(k => `<button data-baile="${k}" class="${baile === k ? 'on' : ''}">${BAILES[k]}</button>`).join('')}</div>
-          <span class="cara grande baila b-${baile}" id="monito" style="--c:#E3213B"><svg viewBox="0 0 300 300" aria-hidden="true">${monito(2, '#E3213B')}</svg></span></div>`
+          <span id="monito">${bailarin()}</span></div>`
           : `<p style="margin-top:14px">No te la quedas… y en el juego <strong>otro te la puede robar</strong>.</p>`}
         <div class="acciones"><button class="boton suave" data-a="play">Otra rola</button><button class="boton" data-a="sigue">Siguiente</button></div>`;
     },
@@ -287,7 +288,7 @@
     const d = b.dataset;
     if (d.a === 'play') return play();
     if (d.lugar) { puso = Number(d.lugar); return ir(2); }
-    if (d.baile) { baile = d.baile; for (const x of document.querySelectorAll('[data-baile]')) x.classList.toggle('on', x === b); el('monito').className = `cara grande baila b-${baile}`; return; }
+    if (d.baile) { baile = d.baile; for (const x of document.querySelectorAll('[data-baile]')) x.classList.toggle('on', x === b); el('monito').innerHTML = bailarin(); return; }
     if (d.mini) { if (corrida) { corrida.fuera = true; corrida = null; } cual = d.mini; puntos = null; return pintar(); }
     if (d.a === 'jugar') return jugar();
     if (d.a === 'sigue') return ir(paso + 1);

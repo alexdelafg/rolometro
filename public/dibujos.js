@@ -65,6 +65,11 @@ function rocola() {
 
 // ---------- caras ----------
 /** El monito de quien no tiene selfie: un disco con cara. Cambia de ojos y boca según el número. */
+/** Monito de cuerpo entero: la cabeza es la cara del jugador y el cuerpo baila el paso elegido. */
+function figura(cabeza, color, baile, clase) {
+  return '<span class="mono b-' + baile + (clase ? ' ' + clase : '') + '" style="--c:' + color + '"><span class="cuerpo"><i class="pierna i"><i></i></i><i class="pierna d"><i></i></i><i class="torso"></i><i class="brazo i"><i></i></i><i class="brazo d"><i></i></i>' + cabeza + '</span></span>';
+}
+
 function monito(n, color) {
   const t = 'stroke="#1D040A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
   const pupila = [[0, 0], [5, 3], [-5, -4], [0, 7]][n % 4];

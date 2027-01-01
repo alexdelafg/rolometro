@@ -123,7 +123,7 @@ function opcionesMusica() {
 
 /** Los pasos de baile: el elegido es el que hace tu cara cuando ganas algo. */
 const pasos = yo => `<div class="pasos">${LISTA_BAILES.map(k => `<button data-baile="${k}" class="${baileDe(yo) === k ? 'on' : ''}" aria-pressed="${baileDe(yo) === k}">${BAILES[k]}</button>`).join('')}</div>`;
-const festejo = yo => `<div class="festejo"><span>Elige tu paso de baile</span>${pasos(yo)}${cara(yo, 'grande', true)}</div>`;
+const festejo = yo => `<div class="festejo"><span>Elige tu paso de baile</span>${pasos(yo)}${mono(yo)}</div>`;
 
 function panelReglas() {
   const a = e.ajustes;
@@ -206,6 +206,7 @@ function pintar(nuevo) {
   const meToca = activo ? activo === yo : true;
   const nombre = n => e.jugadores.find(j => j.n === n)?.nombre || 'Alguien';
   const caraDe = (n, clase) => { const j = e.jugadores.find(x => x.n === n); return j ? cara(j, clase) : ''; };
+  const monoDe = n => { const j = e.jugadores.find(x => x.n === n); return j ? mono(j) : ''; };
   const comprable = yo.fichas >= e.costoCarta && yo.linea.length < e.ajustes.meta - 1;
   const comprar = comprable ? `<button class="boton suave" data-a="comprar">Cambiar ${e.costoCarta} fichas por una carta</button>` : '';
 
@@ -214,7 +215,7 @@ function pintar(nuevo) {
 
   if (e.fase === 'sala') {
     const gente = `<ul class="gente">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}">${cara(j)}${esc(j.nombre)}${mando && j !== yo ? `<button class="quitar" data-quitar="${j.n}" aria-label="Quitar a ${esc(j.nombre)}">✕</button>` : ''}</li>`).join('')}</ul>`;
-    const retrato = `<div class="panel"><div class="retrato">${cara(yo, 'grande', true)}<div><h2>${yo.foto ? '¡Qué guapura!' : 'Ponte cara'}</h2><p class="nota">${yo.foto ? 'Así te van a ver todos.' : 'Tómate una selfie y se vuelve caricatura.'}</p><button class="boton suave" data-a="cara">${yo.foto ? 'Cambiar mi cara' : 'Hacer mi caricatura'}</button></div></div><p style="margin:16px 0 4px"><strong>Tu baile cuando ganes</strong></p>${pasos(yo)}</div>`;
+    const retrato = `<div class="panel"><div class="retrato">${mono(yo)}<div><h2>${yo.foto ? '¡Qué guapura!' : 'Ponte cara'}</h2><p class="nota">${yo.foto ? 'Así te van a ver todos.' : 'Tómate una selfie y se vuelve caricatura.'}</p><button class="boton suave" data-a="cara">${yo.foto ? 'Cambiar mi cara' : 'Hacer mi caricatura'}</button></div></div><p style="margin:16px 0 4px"><strong>Tu baile cuando ganes</strong></p>${pasos(yo)}</div>`;
     if (mando) {
       arriba = invitar();
       medio = `${retrato}<div class="panel"><h2>${plural(e.jugadores.length, 'jugador', 'jugadores')}</h2>${gente}</div>`;
@@ -276,7 +277,7 @@ function pintar(nuevo) {
   } else if (e.fase === 'revelar') {
     const r = e.resultado, mia = r.jugadas.find(x => x.n === yo.n), gane = r.ganoCarta.find(x => x.n === yo.n);
     const titulo = gane ? (mia.robo ? '¡Se la robaste!' : '¡Le atinaste!') : mia ? 'No era ahí' : r.ganoCarta.length ? `Carta para ${esc(juntar(r.ganoCarta.map(g => nombre(g.n))))}` : 'Nadie se la llevó';
-    arriba = `<h1>${titulo}</h1>${gane ? festejo(yo) : ''}`;
+    arriba = `<h1>${titulo}</h1>${gane ? festejo(yo) : r.ganoCarta.length ? `<div class="bailan">${r.ganoCarta.map(g => monoDe(g.n)).join('')}</div>` : ''}`;
     medio = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
       <ul class="jugadas">${r.jugadas.map(x => `<li>${caraDe(x.n)}${dichoJugada(x, nombre(x.n))}</li>`).join('')}</ul>`;
     abajo = `${linea(yo.linea, undefined, gane ? gane.pos : -1)}<div style="margin-top:12px">${comprar}</div>`;
@@ -293,7 +294,7 @@ function pintar(nuevo) {
 
   } else if (e.fase === 'final') {
     const gano = e.ganadores.includes(yo.n);
-    arriba = `<div class="ganador">${e.ganadores.map(n => caraDe(n, 'grande')).join('')}<h1>${gano ? '¡Ganaste!' : `${e.ganadores.length > 1 ? 'Ganaron' : 'Ganó'} ${esc(juntar(e.ganadores.map(nombre)))}`}</h1></div><p style="margin-top:16px">Así quedó tu línea del tiempo.${mando ? '' : ` La revancha la arma ${esc(jefe.nombre)}.`}</p>${gano ? `<div class="festejo"><span>Elige tu paso de baile</span>${pasos(yo)}</div>` : ''}`;
+    arriba = `<div class="ganador"><div class="bailan">${e.ganadores.map(monoDe).join('')}</div><h1>${gano ? '¡Ganaste!' : `${e.ganadores.length > 1 ? 'Ganaron' : 'Ganó'} ${esc(juntar(e.ganadores.map(nombre)))}`}</h1></div><p style="margin-top:16px">Así quedó tu línea del tiempo.${mando ? '' : ` La revancha la arma ${esc(jefe.nombre)}.`}</p>${gano ? `<div class="festejo"><span>Elige tu paso de baile</span>${pasos(yo)}</div>` : ''}`;
     medio = linea(yo.linea);
     if (mando) pie = '<div><button class="boton suave" data-a="terminar">Cambiar reglas</button><button class="boton" data-a="empezar">Revancha</button></div>';
   }

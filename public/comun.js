@@ -135,16 +135,12 @@ const teclas = codigo => `<span class="codigo">${[...codigo].map(l => `<i>${l}</
 /** "Ana, Beto y Caro" */
 const juntar = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`;
 /** La cara de un jugador: su selfie hecha dibujo o su monito. */
-const BAILES = {brinquito: 'Brinquito', payaso: 'Payaso de rodeo', caballo: 'Caballo dorado', cumbia: 'Cumbia', quebradita: 'Quebradita', salsa: 'Salsa', zapateado: 'Zapateado', moonwalk: 'Moonwalk', robot: 'El robot', twist: 'El twist', headbang: 'Headbang', disco: 'Fiebre disco', trompo: 'Trompo', maroma: 'Maroma', vuelta: 'Vueltecita', gelatina: 'Gelatina', resorte: 'Resorte', latido: 'Corazón', terremoto: 'Terremoto', pendulo: 'Campana', ola: 'La ola', cohete: 'Cohete'};
+const BAILES = {brinquito: 'Brinquito', payaso: 'Payaso de rodeo', caballo: 'Caballo dorado', cumbia: 'Cumbia', quebradita: 'Quebradita', salsa: 'Salsa', zapateado: 'Zapateado', moonwalk: 'Moonwalk', robot: 'El robot', twist: 'El twist', headbang: 'Headbang', disco: 'Fiebre disco', trompo: 'Trompo', maroma: 'Maroma', vuelta: 'Rueda de carro', gelatina: 'Gelatina', resorte: 'Resorte', latido: 'Corazón', terremoto: 'Terremoto', pendulo: 'Campana', ola: 'La ola', cohete: 'Cohete'};
 const LISTA_BAILES = Object.keys(BAILES);
 const baileDe = j => BAILES[j.baile] ? j.baile : LISTA_BAILES[j.n % LISTA_BAILES.length];
-/** Quiénes están festejando ahorita: su cara baila en todas las pantallas. */
-function festejan() {
-  if (e.fase === 'revelar') return e.resultado.ganoCarta.map(g => g.n);
-  if (e.fase === 'mini') return e.mini.fin ? e.mini.ganadores : [];
-  return e.fase === 'final' ? e.ganadores : [];
-}
-const cara = (j, clase, baila) => `<span class="cara ${clase || ''}${baila || festejan().indexOf(j.n) >= 0 ? ` baila b-${baileDe(j)}` : ''}" style="--c:${j.color}">${j.foto ? `<img src="/cara?sala=${e.sala}&v=${j.foto}" alt="">` : `<svg viewBox="0 0 300 300" aria-hidden="true">${monito(j.n, j.color)}</svg>`}</span>`;
+const cara = (j, clase) => `<span class="cara ${clase || ''}" style="--c:${j.color}">${j.foto ? `<img src="/cara?sala=${e.sala}&v=${j.foto}" alt="">` : `<svg viewBox="0 0 300 300" aria-hidden="true">${monito(j.n, j.color)}</svg>`}</span>`;
+/** El monito que baila: cuerpo entero con la cara del jugador y su paso de baile. */
+const mono = (j, clase) => figura(cara(j), j.color, baileDe(j), clase);
 
 // ---------- minijuegos: nombre y cómo se juega ----------
 const MINIS = {
