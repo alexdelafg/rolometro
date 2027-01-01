@@ -83,6 +83,19 @@ function invitar() {
     <div class="fila"><button class="boton suave" data-a="compartir">${navigator.share ? 'Compartir enlace' : 'Copiar enlace'}</button></div>${qr(enlace(e.sala))}</div>`;
 }
 
+function panelBocina() {
+  const s = e.spotify;
+  const otras = (lista || []).filter(d => d.id !== navegador);
+  return `<div style="display:grid;gap:10px;margin-top:12px"><label for="bocina"><strong>Spotify suena en</strong></label><select id="bocina">
+    ${s.dispositivo ? '' : '<option value="">Elige dónde</option>'}
+    ${otras.map(d => `<option value="${esc(d.id)}" ${s.dispositivo === d.id ? 'selected' : ''}>${esc(d.nombre)}</option>`).join('')}
+    ${navegador ? `<option value="${esc(navegador)}" ${s.dispositivo === navegador ? 'selected' : ''}>Este navegador${esIOS ? ' (en iPhone suele fallar)' : ''}</option>` : ''}
+    ${s.dispositivo && s.dispositivo !== navegador && !otras.some(d => d.id === s.dispositivo) ? `<option value="${esc(s.dispositivo)}" selected>Bocina elegida</option>` : ''}</select>
+    <p class="nota">Abre Spotify en el aparato que va a sonar, pon cualquier canción y toca Buscar bocinas. Lo mejor es otro celular, tableta o bocina con tu cuenta.</p>
+    ${avisoSpotify ? `<p class="falla">${esc(avisoSpotify)}</p>` : ''}
+    <div class="fila"><button class="boton suave" data-a="dispositivos">Buscar bocinas</button><a class="boton suave" href="spotify:">Abrir Spotify</a></div></div>`;
+}
+
 function panelMusica() {
   const s = e.spotify, a = e.ajustes;
   const fuentes = `<div class="seg"><button data-fuente="muestras" class="${e.fuente === 'muestras' ? 'on' : ''}">Muestras gratis</button><button data-fuente="spotify" class="${e.fuente === 'spotify' ? 'on' : ''}">Spotify Premium</button></div>`;
@@ -93,14 +106,7 @@ function panelMusica() {
     <li>En <strong>Redirect URI</strong> pega <code>${esc(location.origin)}/callback</code></li><li>Marca <strong>Web API</strong> y <strong>Web Playback SDK</strong>, y guarda.</li><li>Copia el <strong>Client ID</strong> y pégalo aquí.</li></ol>
     <div class="fila"><input type="text" id="cliente" placeholder="Client ID" aria-label="Client ID" value="${esc(guarda.leer('rolo-cliente') || '')}" autocomplete="off" spellcheck="false"><button class="boton" data-a="conectar">Conectar</button></div>`;
   else {
-    const otras = (lista || []).filter(d => d.id !== navegador);
-    h = `<div style="display:grid;gap:10px;margin-top:12px"><label for="bocina"><strong>Suena en</strong></label><select id="bocina">
-      ${s.dispositivo ? '' : '<option value="">Elige dónde</option>'}${navegador ? `<option value="${esc(navegador)}" ${s.dispositivo === navegador ? 'selected' : ''}>Este navegador</option>` : ''}
-      ${otras.map(d => `<option value="${esc(d.id)}" ${s.dispositivo === d.id ? 'selected' : ''}>${esc(d.nombre)}</option>`).join('')}
-      ${s.dispositivo && s.dispositivo !== navegador && !otras.some(d => d.id === s.dispositivo) ? `<option value="${esc(s.dispositivo)}" selected>Bocina elegida</option>` : ''}</select>
-      <p class="nota">¿No aparece tu bocina? Abre la app de Spotify, pon cualquier canción ahí y busca otra vez.</p>
-      ${avisoSpotify ? `<p class="falla">${esc(avisoSpotify)}</p>` : ''}
-      <div class="fila"><button class="boton suave" data-a="dispositivos">Buscar bocinas</button><button class="boton suave" data-a="probar">Probar sonido</button><button class="boton suave" data-a="desconectar">Desconectar</button></div></div>`;
+    h = panelBocina() + `<div class="fila" style="margin-top:10px"><button class="boton suave" data-a="probar">Probar sonido</button><button class="boton suave" data-a="desconectar">Desconectar</button></div>`;
   }
   return `<div class="panel"><h2>Música</h2>${fuentes}${h}</div>`;
 }
@@ -127,11 +133,13 @@ function panelControl(activo) {
     activo && ['listo', 'cargando', 'adivina', 'robo'].includes(e.fase) && b('saltar', `Saltar a ${esc(activo.nombre)}`),
     b('compartir', 'Invitar a alguien'), b('terminar', 'Terminar partida'),
   ].filter(Boolean).join('');
-  return plegable('control', 'Controles de la partida', `<div class="fila">${botones}</div>
+  return plegable('control', 'Controles de la partida', `<div class="fila">${botones}</div>${e.fase === 'listo' && e.fuente === 'spotify' && !e.error ? panelBocina() : ''}
     <ul class="ajustar">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span><b>${esc(j.nombre)}</b><span>${plural(j.fichas, 'ficha', 'fichas')}</span><button data-ficha="-1" data-n="${j.n}" aria-label="Quitar ficha a ${esc(j.nombre)}">−</button><button data-ficha="1" data-n="${j.n}" aria-label="Dar ficha a ${esc(j.nombre)}">+</button>${j.n === e.yo ? '' : `<button data-quitar="${j.n}" aria-label="Sacar a ${esc(j.nombre)}">✕</button>`}</li>`).join('')}</ul>`);
 }
 
 // ---------- Spotify en el navegador de quien tiene el control ----------
+// El iPad se anuncia como Mac; se distingue porque tiene pantalla táctil.
+const esIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 let lista = null, reproductor = null, navegador = null, avisoSpotify = '', sdkPedido = false;
 function prepararSpotify() {
   if (sdkPedido) return;
@@ -143,7 +151,7 @@ function prepararSpotify() {
       navegador = device_id;
       guarda.poner('rolo-navegador', device_id);
       avisoSpotify = '';
-      if (e.spotify && (!e.spotify.dispositivo || e.spotify.dispositivo === antes)) accion('dispositivo', { cual: device_id });
+      if (e.spotify && ((!e.spotify.dispositivo && !esIOS) || (antes && e.spotify.dispositivo === antes))) accion('dispositivo', { cual: device_id });
       else pintar(e);
     });
     p.addListener('not_ready', () => { navegador = null; pintar(e); });
@@ -151,8 +159,10 @@ function prepararSpotify() {
     p.addListener('initialization_error', mal('Este navegador no puede tocar Spotify. Usa la app de Spotify como bocina.'));
     p.addListener('authentication_error', mal('Spotify no aceptó la sesión. Desconecta y vuelve a conectar.'));
     p.addListener('account_error', mal('Esa cuenta no es Premium. Spotify solo deja tocar canciones con Premium.'));
-    p.connect();
+    p.addListener('autoplay_failed', mal('El navegador bloqueó Spotify. Toca "¿No suena?" o elige otra bocina.'));
     reproductor = p;
+    // En iPhone el reproductor solo sirve si se conecta dentro de un toque.
+    if (esIOS) document.addEventListener('click', () => p.connect(), { once: true }); else p.connect();
   };
   const s = document.createElement('script');
   s.src = 'https://sdk.scdn.co/spotify-player.js';
@@ -200,7 +210,8 @@ function pintar(nuevo) {
     }
 
   } else if (e.fase === 'listo' || e.fase === 'cargando') {
-    const falla = e.error ? `<p class="falla">${esc(e.error)}</p>${mando && e.fuente === 'spotify' ? '<button class="boton suave" style="margin-top:10px" data-a="muestras">Seguir con muestras gratis</button>' : ''}` : '';
+    const falla = e.error ? `<p class="falla">${esc(e.error)}</p>${mando && e.fuente === 'spotify' ? `<div class="panel" style="margin-top:10px">${panelBocina()}<div class="fila" style="margin-top:10px"><button class="boton suave" data-a="muestras">Seguir con muestras gratis</button></div></div>` : ''}`
+      : e.fase === 'cargando' && mando && e.fuente === 'spotify' && navegador && e.spotify.dispositivo === navegador ? '<button class="boton suave" data-a="destrabar">¿No suena? Toca aquí</button>' : '';
     if (meToca) {
       arriba = `<h1>${activo ? 'Te toca' : '¿Todos listos?'}</h1><p style="margin:10px 0">${activo ? `Cuando haya silencio, pon la rola. Suena ${e.ajustes.segundos} segundos.` : `Cualquiera puede poner la rola. Suena ${e.ajustes.segundos} segundos y cada quien la acomoda en su línea.`}</p>${falla}`;
       pie = `<div><button class="boton" data-a="poner" ${e.fase === 'cargando' ? 'disabled' : ''}>${e.fase === 'cargando' ? 'Buscando la rola…' : 'Poner la rola'}</button></div>`;
@@ -290,6 +301,7 @@ document.addEventListener('click', async ev => {
   if (a === 'sonido') return cambiarSonido();
   if (a === 'compartir') return compartir();
   if (a === 'muestras') return pasarAMuestras();
+  if (a === 'destrabar') { reproductor?.activateElement?.(); reproductor?.resume?.().catch(() => {}); return; }
   if (a === 'terminar' && e.fase !== 'final' && !confirm('¿Terminar la partida y volver a la sala?')) return;
   if (l !== undefined) { lugar = +l; pintar(e); return accion('borrador', { lugar }); }
   if (r !== undefined) { robo = +r; return pintar(e); }

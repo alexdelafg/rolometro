@@ -109,7 +109,7 @@ class Spotify {
       const razon = d.error?.reason || d.error?.message || r.status;
       if (r.status === 429) throw new Error(`Spotify pidió una pausa de ${espera} s por demasiadas consultas.`);
       if (razon === 'PREMIUM_REQUIRED') throw new Error('Spotify solo deja hacer esto con una cuenta Premium.');
-      if (r.status === 404 && ruta.startsWith('/me/player')) throw new Error('No encuentro la bocina elegida. Vuelve a escogerla en la pantalla principal.');
+      if (r.status === 404 && ruta.startsWith('/me/player')) throw Object.assign(new Error('No encuentro la bocina elegida. Búscala y elígela otra vez.'), { status: 404 });
       const e = new Error(`Spotify respondió: ${razon}`);
       e.status = r.status;
       throw e;
@@ -142,9 +142,19 @@ class Spotify {
     clearTimeout(this.corte);
     await this.pausa;   // que una pausa anterior no llegue después del play
     this.sonando = true;
-    await this.api('PUT', `/me/player/play?device_id=${encodeURIComponent(this.dispositivo)}`, { uris: [p.uri], position_ms: p.inicio });
+    const aqui = this.dispositivo;
+    const lanzar = () => this.api('PUT', `/me/player/play?device_id=${encodeURIComponent(aqui)}`, { uris: [p.uri], position_ms: p.inicio });
+    // Una bocina en pausa se "duerme": pasarle la reproducción suele despertarla.
+    const despertar = async () => { await this.api('PUT', '/me/player', { device_ids: [aqui], play: false }).catch(() => {}); await esperar(700); };
+    const dormida = 'Spotify no empezó a sonar ahí. Abre la app de Spotify en esa bocina, deja sonando cualquier canción y vuelve a intentarlo, o elige otra.';
+    try { await lanzar(); } catch (e) {
+      if (e.status !== 404) throw e;
+      await despertar();
+      if (turno !== this.turno) return ms;
+      await lanzar().catch(x => { throw x.status === 404 ? new Error(dormida) : x; });
+    }
     // Los 15 segundos cuentan desde que de verdad suena, no desde que se pidió.
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 24; i++) {
       await esperar(350);
       if (turno !== this.turno) return ms;
       const e = await this.api('GET', '/me/player');
@@ -154,9 +164,14 @@ class Spotify {
         this.corte = setTimeout(() => this.callar(), resta);
         return resta;
       }
+      if (i === 8) {   // aceptó la orden pero sigue en silencio: un segundo intento
+        await despertar();
+        if (turno !== this.turno) return ms;
+        await lanzar().catch(x => { throw x.status === 404 ? new Error(dormida) : x; });
+      }
     }
     this.callar();
-    throw new Error('Spotify no empezó a sonar. Revisa la bocina elegida e inténtalo otra vez.');
+    throw new Error(dormida);
   }
 
   callar() {
