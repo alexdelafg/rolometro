@@ -45,7 +45,7 @@ function pintarMesa() {
     const r = e.resultado, g = r.ganoCarta;
     const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.some(x => x.n === g[0].n && x.bien && x.robo) ? `¡${juntar(g.map(x => nombre(x.n)))} ${g.length > 1 ? 'se la robaron' : 'se la robó'}!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
     escena = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
-      <div class="dicho"><h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${caraDe(x.n)}${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
+      <div class="dicho">${g.length ? `<div class="caras">${g.slice(0, 4).map(x => caraDe(x.n, 'mediana')).join('')}</div>` : ''}<h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${caraDe(x.n)}${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
   } else {
     escena = `<div class="dicho ganador"><div class="caras">${e.ganadores.map(n => caraDe(n, 'grande')).join('')}</div><p>La partida es de</p><h1>${juntar(e.ganadores.map(nombre))}</h1></div>`;
   }

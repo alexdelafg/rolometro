@@ -21,7 +21,7 @@ Juego de fiesta para celulares: suenan 15 segundos de una rola y la acomodas por
 
 ## Canciones
 
-Están en `canciones.txt`, una por renglón: `año | título | artista | categoría`. El año es el del lanzamiento original. En el juego se elige la mezcla (de todo, más en inglés o más en español), los géneros y la década, también a media partida. Cada quien puede ponerse cara con una selfie que se vuelve caricatura, y cada tantas rolas sale un minijuego de 25 segundos en el celular que da una ficha.
+Están en `canciones.txt`, una por renglón: `año | título | artista | categoría`. El año es el del lanzamiento original. En el juego se elige la mezcla (de todo, más en inglés o más en español), los géneros y la década, también a media partida. Cada quien puede ponerse cara con una selfie que se vuelve caricatura, y cada tantas rolas sale un minijuego de 25 segundos en el celular que da una ficha. Quien gana algo ve bailar su cara con el paso que eligió (hay 22). La página para invitar está en `/hola`.
 
 ## Correrlo
 

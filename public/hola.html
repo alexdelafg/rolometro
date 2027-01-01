@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5E0F22">
+<title>Rolómetro · El juego de adivinar rolas con la familia y los cuates</title>
+<meta name="description" content="Suenan 15 segundos de una canción y hay que acomodarla en tu línea del tiempo. Cada quien juega desde su celular. Gratis y sin instalar nada.">
+<meta property="og:title" content="Rolómetro · ¿De qué año es esa rola?">
+<meta property="og:description" content="Suenan 15 segundos y hay que acomodar la canción en tu línea del tiempo. Cada quien desde su celular, gratis y sin instalar nada.">
+<meta property="og:image" content="https://rolometro.onrender.com/portada.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFC53D'/%3E%3Ccircle cx='16' cy='16' r='13' fill='%231D040A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23E3213B'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23FFF6E2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.hola { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+.portada { display: grid; gap: 24px; align-items: center; text-align: center; }
+.portada h1 { font-size: clamp(64px, 17vw, 120px); }
+.portada .lema { font-size: 1.35em; font-weight: 700; margin-top: 10px; text-wrap: balance; }
+.portada .botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+.portada .boton { font-size: 1.2em; }
+#rocola svg { display: block; width: min(70vw, 300px); height: auto; margin: 0 auto; }
+.hola h2 { font-size: 2.5em; margin: 56px 0 18px; text-align: center; }
+.pasos-hola { list-style: none; padding: 0; display: grid; gap: 14px; counter-reset: paso; }
+.pasos-hola li { counter-increment: paso; display: grid; grid-template-columns: 58px 1fr; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 10px; background: #2B060Ecc; border: 2px solid var(--borde); }
+.pasos-hola li::before { content: counter(paso); display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(#FFE08A, #FFB020); color: var(--tinta); font: 400 2em Limelight, Georgia, serif; border: 3px solid #FFF6E2; }
+.pasos-hola b { display: block; font-size: 1.15em; color: var(--neon); }
+.trae { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.trae div { padding: 18px; border-radius: 6px; background: var(--papel); color: var(--tinta); border-top: 10px solid var(--d); }
+.trae b { display: block; font: 400 1.5em Limelight, Georgia, serif; margin-bottom: 4px; }
+.lista { max-width: 620px; margin: 0 auto; display: grid; gap: 10px; padding-left: 1.2em; }
+.cierre { text-align: center; margin-top: 56px; }
+.cierre .nota { margin-top: 18px; }
+@media (min-width: 760px) { .portada { grid-template-columns: 1.2fr 1fr; text-align: left; } .portada .botones { justify-content: flex-start; } #rocola svg { width: 340px; } .pasos-hola { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<main class="hola">
+  <section class="portada">
+    <div>
+      <h1>Rolómetro</h1>
+      <p class="lema">Suenan 15 segundos de una rola. ¿De qué año es?</p>
+      <p style="margin-top:10px">El juego de música para la fiesta: cada quien desde su celular, con la tele de marcador si quieren. Gratis y sin instalar nada.</p>
+      <div class="botones"><a class="boton" href="/">Crear una partida</a><a class="boton suave" href="/">Tengo un código</a></div>
+    </div>
+    <div id="rocola"></div>
+  </section>
+
+  <h2>Cómo se juega</h2>
+  <ol class="pasos-hola">
+    <li><div><b>Alguien crea la partida</b>Sale un código de 4 letras y un QR. Los demás entran con su celular y se ponen cara con una selfie.</div></li>
+    <li><div><b>Suena la rola</b>Solo 15 segundos, de una parte sorpresa. Nadie ve el título.</div></li>
+    <li><div><b>Acomódala en tu línea</b>¿Salió antes o después de las canciones que ya tienes? Si le atinas, te quedas la carta.</div></li>
+    <li><div><b>Roba, reta y baila</b>Si alguien falla, los demás pueden robarle la carta. Gana quien junte 10, y su cara baila en la tele.</div></li>
+  </ol>
+
+  <h2>Qué trae</h2>
+  <div class="trae">
+    <div data-d="1980"><b>989 canciones</b>De los 50 a hoy: rock, pop, hip hop, disco, country, boleros, regional, cumbia, reggaetón. Mitad en inglés, mitad en español, y tú eliges la mezcla.</div>
+    <div data-d="1990"><b>Minijuegos</b>Cada tantas rolas, 25 segundos de Pajarito, Carritos, Piñata, Topos o Memorama por una ficha extra. Para los que no son tan buenos con la música.</div>
+    <div data-d="2000"><b>Tu cara, en caricatura</b>Una selfie se vuelve dibujo con sombrero, lentes o bigote, y eliges tu paso de baile para cuando ganes.</div>
+    <div data-d="1970"><b>Modo tele</b>Abre la partida en la tele y todos ven el marcador, las líneas del tiempo y quién va ganando.</div>
+  </div>
+
+  <h2>Qué se necesita</h2>
+  <ul class="lista">
+    <li>Un celular por persona o por equipo, con internet. De 1 a 12 jugadores.</li>
+    <li>Para la música hay dos caminos: <strong>muestras gratis</strong>, que suenan en un celular sin cuenta de nada, o <strong>Spotify Premium</strong> de quien organiza, en la bocina que quiera. El juego te lleva paso a paso.</li>
+    <li>Una tele con navegador, si quieren marcador grande. Es opcional.</li>
+  </ul>
+
+  <section class="cierre">
+    <a class="boton" href="/">Crear una partida</a>
+    <p class="nota">Si tarda en abrir, espera un minuto: el servidor se duerme cuando nadie juega y se está despertando.</p>
+  </section>
+</main>
+<script src="dibujos.js"></script>
+<script>document.getElementById('rocola').innerHTML = rocola();</script>
+</body>
+</html>

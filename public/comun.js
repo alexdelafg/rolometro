@@ -135,15 +135,24 @@ const teclas = codigo => `<span class="codigo">${[...codigo].map(l => `<i>${l}</
 /** "Ana, Beto y Caro" */
 const juntar = l => l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`;
 /** La cara de un jugador: su selfie hecha dibujo o su monito. */
-const cara = (j, clase) => `<span class="cara ${clase || ''}" style="--c:${j.color}">${j.foto ? `<img src="/cara?sala=${e.sala}&v=${j.foto}" alt="">` : `<svg viewBox="0 0 300 300" aria-hidden="true">${monito(j.n, j.color)}</svg>`}</span>`;
+const BAILES = {brinquito: 'Brinquito', payaso: 'Payaso de rodeo', caballo: 'Caballo dorado', cumbia: 'Cumbia', quebradita: 'Quebradita', salsa: 'Salsa', zapateado: 'Zapateado', moonwalk: 'Moonwalk', robot: 'El robot', twist: 'El twist', headbang: 'Headbang', disco: 'Fiebre disco', trompo: 'Trompo', maroma: 'Maroma', vuelta: 'Vueltecita', gelatina: 'Gelatina', resorte: 'Resorte', latido: 'Corazón', terremoto: 'Terremoto', pendulo: 'Campana', ola: 'La ola', cohete: 'Cohete'};
+const LISTA_BAILES = Object.keys(BAILES);
+const baileDe = j => BAILES[j.baile] ? j.baile : LISTA_BAILES[j.n % LISTA_BAILES.length];
+/** Quiénes están festejando ahorita: su cara baila en todas las pantallas. */
+function festejan() {
+  if (e.fase === 'revelar') return e.resultado.ganoCarta.map(g => g.n);
+  if (e.fase === 'mini') return e.mini.fin ? e.mini.ganadores : [];
+  return e.fase === 'final' ? e.ganadores : [];
+}
+const cara = (j, clase, baila) => `<span class="cara ${clase || ''}${baila || festejan().indexOf(j.n) >= 0 ? ` baila b-${baileDe(j)}` : ''}" style="--c:${j.color}">${j.foto ? `<img src="/cara?sala=${e.sala}&v=${j.foto}" alt="">` : `<svg viewBox="0 0 300 300" aria-hidden="true">${monito(j.n, j.color)}</svg>`}</span>`;
 
 // ---------- minijuegos: nombre y cómo se juega ----------
 const MINIS = {
-  pajarito: ['Pajarito', 'Toca la pantalla para aletear y pasa entre los tubos.'],
-  carritos: ['Carritos', 'Toca a la izquierda o a la derecha para cambiar de carril.'],
-  pinata: ['Piñata', '¡Dale, dale, dale! Pégale a la piñata todas las veces que puedas.'],
-  topos: ['Topos', 'Pégale a los topos. Si le pegas a una bomba, pierdes 2.'],
-  memorama: ['Memorama', 'Voltea dos cartas iguales para hacer pares.'],
+  pajarito: ['Pajarito', 'Toca para aletear y pasa entre los tubos. Cada estrella vale 3.'],
+  carritos: ['Carritos', 'Toca a la izquierda o a la derecha para cambiar de carril. Estrella: +2. Cinco filas sin chocar: puntos dobles.'],
+  pinata: ['Piñata', '¡Dale, dale, dale! Pégale a la piñata. Cada estrella que cae vale 5.'],
+  topos: ['Topos', 'Pégale a los topos. El dorado vale 3. Si le pegas a una bomba, pierdes 2.'],
+  memorama: ['Memorama', 'Voltea dos cartas iguales. Dos pares seguidos valen doble y el tablero completo da 3 más.'],
 };
 const premioMini = m => m.premio === 'robo' ? 'Quien gane le quita una ficha a quien va ganando la partida.' : 'Quien gane se lleva una ficha.';
 /** La tabla del minijuego, de más a menos puntos. */

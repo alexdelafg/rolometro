@@ -190,4 +190,6 @@ function recordarCara(yo) {
   caraPuesta = true;
   const vieja = guarda.leer('rolo-cara');
   if (!yo.foto && vieja) accion('foto', { foto: vieja });
+  const baile = guarda.leer('rolo-baile');
+  if (!yo.baile && BAILES[baile]) accion('baile', { cual: baile });
 }

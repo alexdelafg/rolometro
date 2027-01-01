@@ -9,7 +9,7 @@ const { Spotify, Muestras } = require('./musica');
 
 const PUERTO = Number(process.env.PORT) || 3115;
 const PUBLICO = path.join(__dirname, 'public');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 const MAX_SALAS = 200;
 const MAX_PANTALLAS = 40;
 const HORAS_SIN_NADIE = 3;
@@ -130,6 +130,7 @@ const deJugador = {
     if (datos.length < 100 || datos.length > MAX_FOTO || datos.readUInt16BE(0) !== 0xFFD8) throw new Error('No pude guardar esa foto. Intenta con otra.');
     s.juego.retratar(j, datos);
   },
+  baile: (s, j, d) => s.juego.bailar(j, d.cual),
   puntos: (s, j, d) => s.juego.puntuar(j, d.p, d.fin),
   estoy: () => {},
 };
@@ -261,7 +262,7 @@ async function atender(req, res) {
   }
   if (ruta === '/callback') return volverDeSpotify(req, res, url.searchParams);
 
-  const archivo = ruta === '/' ? 'jugador.html' : ruta === '/tele' ? 'tele.html' : decodeURIComponent(ruta).slice(1);
+  const archivo = ruta === '/' ? 'jugador.html' : ruta === '/tele' ? 'tele.html' : ruta === '/hola' ? 'hola.html' : decodeURIComponent(ruta).slice(1);
   const completo = path.join(PUBLICO, archivo);
   if (!completo.startsWith(PUBLICO + path.sep) || !fs.existsSync(completo) || !fs.statSync(completo).isFile()) { res.writeHead(404); return res.end('No existe'); }
   res.writeHead(200, {
