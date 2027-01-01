@@ -1,0 +1,89 @@
+'use strict';
+// Pantalla grande opcional: muestra la partida a todos. No controla nada.
+let e = null, sala = (new URLSearchParams(location.search).get('sala') || '').toUpperCase();
+const mandarPantalla = (a, d) => mandar(`/jugar/${a}`, { sala, p: pantalla, ...d }).catch(err => aviso(err.message));
+const botonSonido = () => e.fuente !== 'muestras' ? '' : `<button class="boton suave" data-a="sonido" aria-pressed="${suenaAqui}">${suenaAqui ? 'Sonido: encendido' : 'Que suene aquí'}</button>`;
+
+function pedirCodigo(nota = '') {
+  for (const s of ['sala', 'mesa']) $('#' + s).hidden = true;
+  $('#pedir').hidden = false;
+  $('#nota').textContent = nota;
+}
+
+function pintarSala() {
+  pinta('union', `<div class="union">${qr(enlace(e.sala))}<div><p>Escanea con tu celular, o entra a</p><p class="url">${esc(location.host)}</p><p>y escribe el código</p><p class="anio" style="font-size:3.4em">${e.sala}</p></div></div>${botonSonido()}`);
+  pinta('gente', `<h2>Ya están</h2><ul class="gente">${e.jugadores.map(j => `<li class="${j.conectado ? '' : 'ausente'}"><span class="punto" style="background:${j.color}"></span>${esc(j.nombre)}</li>`).join('')}</ul>`);
+}
+
+// ---------- mesa ----------
+const nombre = n => esc(e.jugadores.find(j => j.n === n)?.nombre || 'Alguien');
+
+function pintarMesa() {
+  const activo = e.jugadores.find(j => j.n === e.activo), a = e.ajustes;
+  pinta('tope', `<span class="marca">Rolómetro</span>${e.fase === 'final' ? '' : `<span class="nota">Rola ${e.ronda}</span>`}<div class="controles">${botonSonido()}<span class="nota">Partida ${e.sala}</span></div>`);
+
+  let escena;
+  const marco = h => `${dial(a.segundos)}<div class="dicho">${h}</div>`;
+  const falla = e.error ? `<p class="falla">${esc(e.error)}</p>` : '';
+  if (e.fase === 'listo' || e.fase === 'cargando') {
+    escena = marco(`<h1>${activo ? `Le toca a ${esc(activo.nombre)}` : '¿Todos listos?'}</h1><p>${e.fase === 'cargando' ? 'Buscando la rola…' : activo ? 'Pon la rola desde tu celular cuando haya silencio.' : 'Cualquiera puede poner la rola desde su celular.'}</p>${falla}`);
+  } else if (e.fase === 'adivina') {
+    const van = e.jugadores.filter(j => j.confirmado).length;
+    escena = marco(`<h1>¿De qué año es?</h1><p>${activo ? `${esc(activo.nombre)} la acomoda en su línea.` : `Ya confirmaron ${van} de ${e.jugadores.length}.`}</p><span data-limite></span>${falla}`);
+  } else if (e.fase === 'robo') {
+    escena = marco(`<h1>¿Alguien se la roba?</h1><p>Si crees que ${esc(activo.nombre)} falló, apuesta una ficha desde tu celular.</p><span data-limite></span>`);
+  } else if (e.fase === 'revelar') {
+    const r = e.resultado, g = r.ganoCarta;
+    const titulo = !g.length ? 'Nadie se la llevó' : activo ? (r.jugadas.find(x => x.n === g[0].n && x.bien)?.robo ? `¡${nombre(g[0].n)} se la robó!` : `¡${nombre(g[0].n)} le atinó!`) : g.length === 1 ? `Solo le atinó ${nombre(g[0].n)}` : `Le atinaron ${g.length}`;
+    escena = `<div class="carta-grande">${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}<div><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
+      <div class="dicho"><h1>${titulo}</h1><ul class="jugadas">${r.jugadas.map(x => `<li class="${x.bien ? 'si' : 'no'}">${nombre(x.n)}: ${x.robo ? (x.bien ? 'robo exitoso' : 'perdió la apuesta') : x.bien ? 'bien' : x.lugar === null ? 'no la acomodó' : 'falló'}${x.ficha ? ', +1 ficha por título y artista' : ''}</li>`).join('')}</ul></div>`;
+  } else {
+    escena = `<div class="dicho" style="justify-items:center;text-align:center;max-width:none"><p>La partida es de</p><h1 style="font-size:clamp(50px,8vw,170px)">${e.ganadores.map(nombre).join(' y ')}</h1></div>`;
+  }
+  pinta('escena', escena);
+
+  const estado = j => !j.conectado ? 'sin conexión' : e.fase === 'adivina' && !activo ? (j.confirmado ? 'listo' : 'pensando') : e.fase === 'robo' && j !== activo ? (e.robos.some(r => r.n === j.n) ? 'apostó' : j.paso || !j.fichas ? 'pasa' : 'decide') : '';
+  pinta('marcador', `<ul class="marcador">${e.jugadores.map(j => `<li class="${(e.fase === 'final' ? e.ganadores.includes(j.n) : j === activo) ? 'toca' : ''} ${j.conectado ? '' : 'ausente'}" style="--c:${j.color}">
+    <div class="arriba"><span class="nombre">${esc(j.nombre)}</span><span class="num">${j.linea.length}<small> de ${a.meta}</small></span></div>
+    <div class="abajo">${fichas(j.fichas, e.fichasMax)}<span class="est">${estado(j)}</span></div></li>`).join('')}</ul>`);
+
+  const quien = e.fase === 'final' ? e.jugadores.find(j => j.n === e.ganadores[0]) : activo;
+  if (!quien) {
+    return pinta('cinta', `<div class="fila">${qr(enlace(e.sala), 'chiquita')}<span class="nota">¿Llegó alguien más? Puede entrar a media partida con el código <strong>${e.sala}</strong>.</span></div>`);
+  }
+  const nueva = e.fase === 'revelar' ? e.resultado.ganoCarta.find(g => g.n === quien.n)?.pos ?? -1 : -1;
+  const marca = i => {
+    if (!['adivina', 'robo'].includes(e.fase)) return '';
+    const r = e.robos.find(x => x.lugar === i);
+    return (i === quien.lugar ? '<span class="marca-h">?</span>' : '') + (r ? `<span class="marca-h ladron">${nombre(r.n)}</span>` : '');
+  };
+  pinta('cinta', `<h2>La línea de ${esc(quien.nombre)}</h2><div class="riel-h">${quien.linea.map((c, i) => `${marca(i)}<div class="carta${i === nueva ? ' nueva' : ''}"><span class="anio">${c.anio}</span><span>${esc(c.titulo)}<small>${esc(c.artista)}</small></span></div>`).join('')}${marca(quien.linea.length)}</div>`);
+}
+
+function pintar(nuevo) {
+  e = nuevo;
+  const enSala = e.fase === 'sala';
+  $('#pedir').hidden = true;
+  $('#sala').hidden = !enSala;
+  $('#mesa').hidden = enSala;
+  enSala ? pintarSala() : pintarMesa();
+}
+
+document.addEventListener('submit', ev => { ev.preventDefault(); location.search = `?sala=${encodeURIComponent($('#codigo').value.trim().toUpperCase())}`; });
+document.addEventListener('click', async ev => {
+  if (ev.target.closest('button')?.dataset.a !== 'sonido') return;
+  const si = !suenaAqui;
+  if (si && !await permitirSonido()) return aviso('Esta pantalla no dejó activar el sonido.');
+  if (!si) callar();
+  suenaAqui = si;
+  await mandarPantalla('sonido', { si });
+  pintar(e);
+});
+
+if (!sala) pedirCodigo();
+else conectar(() => `/eventos?${new URLSearchParams({ sala, p: pantalla, suena: suenaAqui ? 1 : 0 })}`, pintar, {
+  tocar: d => tocar(d, r => mandarPantalla('sonando', r)),
+  callar,
+  // 410 = la sala no existe. Si solo se cayó la red, se reintenta.
+  cerrada: reabrir => mandar('/jugar/estoy', { sala }).then(reabrir, err => (/no existe/.test(err.message) ? pedirCodigo('Ese código no existe o la partida ya se cerró.') : reabrir())),
+});

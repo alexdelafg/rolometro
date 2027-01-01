@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rolómetro · Tele</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body class="tele">
+<div class="red" role="status">Reconectando…</div>
+<main>
+  <section id="pedir" hidden style="align-self:center;justify-self:center;max-width:26em">
+    <form style="display:grid;gap:1em"><h1 style="font-size:3.4em">Rolómetro</h1><label for="codigo">Escribe el código de la partida para verla en esta pantalla.</label>
+      <input type="text" id="codigo" maxlength="4" autocomplete="off" autocapitalize="characters" required><button class="boton">Ver la partida</button><p id="nota" class="nota"></p></form>
+  </section>
+  <section class="sala" id="sala" hidden>
+    <div><h1>Rolómetro</h1><div id="union"></div></div>
+    <div id="gente" class="panel"></div>
+  </section>
+  <section class="mesa" id="mesa" hidden>
+    <header id="tope"></header>
+    <div class="escena" id="escena"></div>
+    <div id="marcador"></div>
+    <div class="cinta" id="cinta"></div>
+  </section>
+</main>
+<div id="brindis" role="status" aria-live="polite"></div>
+<script src="qrcode.js"></script>
+<script src="comun.js"></script>
+<script src="tele.js"></script>
+</body>
+</html>

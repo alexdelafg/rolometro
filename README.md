@@ -1,0 +1,32 @@
+# Rolómetro
+
+Juego de fiesta para celulares: suenan 15 segundos de una rola y la acomodas por año en tu línea del tiempo.
+
+## Cómo se juega
+
+1. Alguien entra a la página, toca **Crear partida** y comparte el enlace o el código. Su celular es la bocina y tiene los controles.
+2. Los demás entran desde su celular. Quien tenga una tele con navegador puede abrir `/tele` y escribir el código para ver la partida en grande.
+3. Todos empiezan con una carta y 2 fichas. Gana quien junte primero 10 cartas (se puede cambiar a 5 o 7).
+
+**Por turnos:** pones la rola, eliges en qué lugar de tu línea va y confirmas. Los demás tienen 12 segundos para apostar una ficha a otro lugar; si fallaste y alguien le atina, se queda la carta.
+
+**Todos a la vez:** la misma rola para todos, y cada quien la acomoda en su propia línea.
+
+**Fichas:** ganas una si escribes bien título y artista (perdona acentos y dedazos). Cuesta una robar o cambiar de rola, y tres comprar una carta, menos la última. Si el juego no reconoce una respuesta buena, quien tiene el control puede dar la ficha.
+
+## Música
+
+- **Muestras gratis:** fragmentos de 30 segundos de Deezer, o de iTunes si Deezer no responde. Sin cuenta.
+- **Spotify:** quien crea la partida necesita Premium y registrar una app en el [panel de desarrolladores](https://developer.spotify.com/dashboard) con `https://TU-DIRECCION/callback` como Redirect URI. La sesión vive solo en la memoria del servidor.
+
+## Canciones
+
+Están en `canciones.txt`, una por renglón: `año | título | artista | categoría`. El año es el del lanzamiento original.
+
+## Correrlo
+
+`node server.js` (Node.js 18 o superior, sin dependencias) y abre <http://127.0.0.1:3115>. Pruebas: `npm test`.
+
+Las partidas viven en memoria: si el servidor se reinicia, hay que crear otra.
+
+El generador de códigos QR es de Kazuhiko Arase (licencia MIT). Las letras Bowlby One y Barlow usan la licencia OFL.

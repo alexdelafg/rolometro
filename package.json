@@ -1,0 +1,8 @@
+{
+  "name": "rolometro",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Juego de fiesta: oye unos segundos de una rola y acomódala por año.",
+  "scripts": { "start": "node server.js", "test": "node pruebas/reglas.js" },
+  "engines": { "node": ">=18" }
+}

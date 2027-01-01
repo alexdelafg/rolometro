@@ -1,0 +1,556 @@
+# CANCIONERO DE ROLÓMETRO
+# Una canción por renglón:   año | título | artista | categoría
+# Agrega, borra o corrige lo que quieras y vuelve a abrir el juego.
+# El año es el del lanzamiento ORIGINAL, no el de remasterizaciones.
+# Categorías: baladas, pop, rock, regional, tropical, urbano, ingles
+
+# ---------- BALADAS Y CLÁSICAS ----------
+1966 | Yo soy aquel | Raphael | baladas
+1967 | Mi gran noche | Raphael | baladas
+1968 | La vida sigue igual | Julio Iglesias | baladas
+1970 | El triste | José José | baladas
+1970 | La nave del olvido | José José | baladas
+1971 | No tengo dinero | Juan Gabriel | baladas
+1971 | Soy rebelde | Jeanette | baladas
+1972 | Libre | Nino Bravo | baladas
+1972 | Un beso y una flor | Nino Bravo | baladas
+1973 | Eres tú | Mocedades | baladas
+1974 | Porque te vas | Jeanette | baladas
+1974 | ¿Quieres ser mi amante? | Camilo Sesto | baladas
+1974 | Tómame o déjame | Mocedades | baladas
+1975 | Melina | Camilo Sesto | baladas
+1977 | Amigo | Roberto Carlos | baladas
+1977 | Gavilán o paloma | José José | baladas
+1977 | El amar y el querer | José José | baladas
+1978 | Lo pasado, pasado | José José | baladas
+1978 | Almohada | José José | baladas
+1978 | Vivir así es morir de amor | Camilo Sesto | baladas
+1978 | Siempre en mi mente | Juan Gabriel | baladas
+1978 | Me olvidé de vivir | Julio Iglesias | baladas
+1979 | Un velero llamado libertad | José Luis Perales | baladas
+1979 | Señora | Rocío Jurado | baladas
+1980 | El Noa Noa | Juan Gabriel | baladas
+1980 | Todo se derrumbó dentro de mí | Emmanuel | baladas
+1980 | Perdóname | Camilo Sesto | baladas
+1980 | Hey! | Julio Iglesias | baladas
+1981 | La gata bajo la lluvia | Rocío Dúrcal | baladas
+1981 | Maldita primavera | Yuri | baladas
+1981 | Como una ola | Rocío Jurado | baladas
+1981 | Él me mintió | Amanda Miguel | baladas
+1981 | El muchacho de los ojos tristes | Jeanette | baladas
+1982 | ¿Y cómo es él? | José Luis Perales | baladas
+1982 | Olvídame y pega la vuelta | Pimpinela | baladas
+1982 | Amor de hombre | Mocedades | baladas
+1983 | Lo dudo | José José | baladas
+1984 | Querida | Juan Gabriel | baladas
+1984 | Amor eterno | Rocío Dúrcal | baladas
+1984 | Costumbres | Rocío Dúrcal | baladas
+1984 | Yo no te pido la luna | Daniela Romo | baladas
+1986 | De mí enamórate | Daniela Romo | baladas
+1986 | Hasta que te conocí | Juan Gabriel | baladas
+1986 | Toda la vida | Emmanuel | baladas
+1987 | Ay amor | Ana Gabriel | baladas
+1987 | Ahora te puedes marchar | Luis Miguel | baladas
+1987 | Cuando calienta el sol | Luis Miguel | baladas
+1988 | La incondicional | Luis Miguel | baladas
+1988 | Simplemente amigos | Ana Gabriel | baladas
+1988 | Como tu mujer | Rocío Dúrcal | baladas
+1988 | Te amo | Franco De Vita | baladas
+1988 | Tan enamorados | Ricardo Montaner | baladas
+1989 | Quién como tú | Ana Gabriel | baladas
+1989 | La chica de humo | Emmanuel | baladas
+1990 | Tengo todo excepto a ti | Luis Miguel | baladas
+1990 | Será que no me amas | Luis Miguel | baladas
+1990 | No basta | Franco De Vita | baladas
+1991 | No sé tú | Luis Miguel | baladas
+1991 | Todo, todo, todo | Daniela Romo | baladas
+1992 | 40 y 20 | José José | baladas
+1992 | Evidencias | Ana Gabriel | baladas
+1993 | Suave | Luis Miguel | baladas
+1993 | Hasta que me olvides | Luis Miguel | baladas
+1994 | Pero qué necesidad | Juan Gabriel | baladas
+1999 | Si no te hubieras ido | Marco Antonio Solís | baladas
+2000 | Abrázame muy fuerte | Juan Gabriel | baladas
+2003 | Más que tu amigo | Marco Antonio Solís | baladas
+2010 | ¿A dónde vamos a parar? | Marco Antonio Solís | baladas
+
+# ---------- POP EN ESPAÑOL ----------
+1981 | Súbete a mi moto | Menudo | pop
+1981 | Hoy no me puedo levantar | Mecano | pop
+1984 | Ni tú ni nadie | Alaska y Dinarama | pop
+1984 | Amante bandido | Miguel Bosé | pop
+1985 | No controles | Flans | pop
+1985 | Bazar | Flans | pop
+1986 | Hijo de la luna | Mecano | pop
+1986 | Cruz de navajas | Mecano | pop
+1986 | Me cuesta tanto olvidarte | Mecano | pop
+1986 | A quién le importa | Alaska y Dinarama | pop
+1987 | Las mil y una noches | Flans | pop
+1987 | Con todos menos conmigo | Timbiriche | pop
+1988 | Un año más | Mecano | pop
+1988 | Mujer contra mujer | Mecano | pop
+1988 | Bye mamá | Alejandra Guzmán | pop
+1989 | Dr. Psiquiatra | Gloria Trevi | pop
+1990 | Eternamente bella | Alejandra Guzmán | pop
+1990 | Tiempo de vals | Chayanne | pop
+1991 | Pelo suelto | Gloria Trevi | pop
+1991 | Zapatos viejos | Gloria Trevi | pop
+1991 | Vuela, vuela | Magneto | pop
+1991 | Hacer el amor con otro | Alejandra Guzmán | pop
+1991 | Reina de corazones | Alejandra Guzmán | pop
+1992 | Mío | Paulina Rubio | pop
+1992 | Provócame | Chayanne | pop
+1992 | Con los ojos cerrados | Gloria Trevi | pop
+1992 | No podrás | Cristian Castro | pop
+1993 | Nunca voy a olvidarte | Cristian Castro | pop
+1993 | Mírala, míralo | Alejandra Guzmán | pop
+1993 | Si tú no vuelves | Miguel Bosé | pop
+1994 | Marimar | Thalía | pop
+1995 | Piel morena | Thalía | pop
+1995 | María la del barrio | Thalía | pop
+1995 | Media naranja | Fey | pop
+1995 | Me enamoro de ti | Fey | pop
+1995 | Estoy aquí | Shakira | pop
+1995 | Antología | Shakira | pop
+1995 | María | Ricky Martin | pop
+1995 | Experiencia religiosa | Enrique Iglesias | pop
+1995 | Si tú te vas | Enrique Iglesias | pop
+1996 | Azúcar amargo | Fey | pop
+1996 | Muévelo | Fey | pop
+1996 | La calle de las sirenas | Kabah | pop
+1996 | Pepe | Jeans | pop
+1997 | Amor a la mexicana | Thalía | pop
+1997 | Corazón partío | Alejandro Sanz | pop
+1997 | Amiga mía | Alejandro Sanz | pop
+1997 | Desátame | Mónica Naranjo | pop
+1998 | Ciega, sordomuda | Shakira | pop
+1998 | Inevitable | Shakira | pop
+1998 | Ojos así | Shakira | pop
+1998 | Dejaría todo | Chayanne | pop
+1998 | Vuelve | Ricky Martin | pop
+1998 | La copa de la vida | Ricky Martin | pop
+1998 | Vive | Kabah | pop
+1999 | Livin' la vida loca | Ricky Martin | pop
+1999 | Sexo, pudor y lágrimas | Aleks Syntek | pop
+1999 | Manto estelar | Moenia | pop
+2000 | Entre el mar y una estrella | Thalía | pop
+2000 | Y yo sigo aquí | Paulina Rubio | pop
+2000 | Enloquéceme | OV7 | pop
+2000 | Shabadabada | OV7 | pop
+2000 | Quisiera ser | Alejandro Sanz | pop
+2000 | La playa | La Oreja de Van Gogh | pop
+2000 | Cuídate | La Oreja de Van Gogh | pop
+2001 | Suerte | Shakira | pop
+2001 | Azul | Cristian Castro | pop
+2001 | Entra en mi vida | Sin Bandera | pop
+2001 | Kilómetros | Sin Bandera | pop
+2001 | Morena mía | Miguel Bosé | pop
+2002 | Torero | Chayanne | pop
+2002 | Y tú te vas | Chayanne | pop
+2002 | Aserejé | Las Ketchup | pop
+2002 | Ave María | David Bisbal | pop
+2002 | En el 2000 | Natalia Lafourcade | pop
+2002 | Sin ti no soy nada | Amaral | pop
+2002 | Caraluna | Bacilos | pop
+2003 | Rosas | La Oreja de Van Gogh | pop
+2003 | Puedes contar conmigo | La Oreja de Van Gogh | pop
+2003 | Andar conmigo | Julieta Venegas | pop
+2003 | Un siglo sin ti | Chayanne | pop
+2003 | No es lo mismo | Alejandro Sanz | pop
+2003 | Odio amarte | Ha*Ash | pop
+2003 | Que lloro | Sin Bandera | pop
+2004 | Rebelde | RBD | pop
+2004 | Sálvame | RBD | pop
+2004 | Solo quédate en silencio | RBD | pop
+2004 | Te quise tanto | Paulina Rubio | pop
+2006 | Volverte a amar | Alejandra Guzmán | pop
+2004 | Duele el amor | Aleks Syntek | pop
+2004 | Sin despertar | Kudai | pop
+2005 | La tortura | Shakira | pop
+2005 | Nuestro amor | RBD | pop
+2005 | Por ti | Belanova | pop
+2005 | Yo quisiera | Reik | pop
+2005 | Noviembre sin ti | Reik | pop
+2005 | Nada es para siempre | Luis Fonsi | pop
+2005 | Suelta mi mano | Sin Bandera | pop
+2005 | Ángel | Yuridia | pop
+2006 | Ser o parecer | RBD | pop
+2006 | Todo cambió | Camila | pop
+2006 | Coleccionista de canciones | Camila | pop
+2006 | Me voy | Julieta Venegas | pop
+2006 | Limón y sal | Julieta Venegas | pop
+2006 | Eres para mí | Julieta Venegas | pop
+2006 | Ni una sola palabra | Paulina Rubio | pop
+2006 | Espacio sideral | Jesse & Joy | pop
+2006 | Todos me miran | Gloria Trevi | pop
+2006 | Muñeca de trapo | La Oreja de Van Gogh | pop
+2005 | Rosa pastel | Belanova | pop
+2007 | Baila mi corazón | Belanova | pop
+2008 | No me doy por vencido | Luis Fonsi | pop
+2008 | Inolvidable | Reik | pop
+2008 | Jueves | La Oreja de Van Gogh | pop
+2008 | Colgando en tus manos | Carlos Baute | pop
+2009 | Loba | Shakira | pop
+2011 | Ya te olvidé | Yuridia | pop
+2010 | Waka Waka | Shakira | pop
+2010 | Aléjate de mí | Camila | pop
+2010 | Cuando me enamoro | Enrique Iglesias | pop
+2011 | ¡Corre! | Jesse & Joy | pop
+2011 | Creo en ti | Reik | pop
+2011 | Te dejo en libertad | Ha*Ash | pop
+2011 | Me cambiaste la vida | Río Roma | pop
+2014 | Bailando | Enrique Iglesias | pop
+2014 | Perdón, perdón | Ha*Ash | pop
+2014 | Lo aprendí de ti | Ha*Ash | pop
+2015 | Hasta la raíz | Natalia Lafourcade | pop
+2015 | Nunca es suficiente | Natalia Lafourcade | pop
+2015 | Ecos de amor | Jesse & Joy | pop
+2015 | La mordidita | Ricky Martin | pop
+2015 | Cómo te atreves | Morat | pop
+2016 | Ya me enteré | Reik | pop
+2017 | Recuérdame | Carlos Rivera | pop
+2018 | No me acuerdo | Thalía | pop
+2018 | Cuando nadie ve | Morat | pop
+2019 | Tutu | Camilo | pop
+2020 | Vida de rico | Camilo | pop
+2021 | Tacones rojos | Sebastián Yatra | pop
+
+# ---------- ROCK EN ESPAÑOL ----------
+1980 | Chica de ayer | Nacha Pop | rock
+1982 | Bienvenidos | Miguel Ríos | rock
+1984 | Trátame suavemente | Soda Stereo | rock
+1985 | Cuando pase el temblor | Soda Stereo | rock
+1985 | Nada personal | Soda Stereo | rock
+1985 | Devuélveme a mi chica | Hombres G | rock
+1985 | Venezia | Hombres G | rock
+1986 | Persiana americana | Soda Stereo | rock
+1986 | El baile de los que sobran | Los Prisioneros | rock
+1986 | La muralla verde | Enanitos Verdes | rock
+1987 | Temblando | Hombres G | rock
+1987 | En algún lugar | Duncan Dhu | rock
+1988 | En la ciudad de la furia | Soda Stereo | rock
+1988 | La negra Tomasa | Caifanes | rock
+1988 | Viento | Caifanes | rock
+1989 | Voy a pasármelo bien | Hombres G | rock
+1989 | Loco (tu forma de ser) | Los Auténticos Decadentes | rock
+1990 | De música ligera | Soda Stereo | rock
+1990 | Tren al sur | Los Prisioneros | rock
+1990 | Entre dos tierras | Héroes del Silencio | rock
+1990 | La célula que explota | Caifanes | rock
+1990 | Rayando el sol | Maná | rock
+1991 | Pachuco | Maldita Vecindad | rock
+1991 | Kumbala | Maldita Vecindad | rock
+1991 | La pachanga | Vilma Palma e Vampiros | rock
+1992 | Oye mi amor | Maná | rock
+1992 | De pies a cabeza | Maná | rock
+1992 | Vivir sin aire | Maná | rock
+1992 | No dejes que... | Caifanes | rock
+1992 | María | Café Tacvba | rock
+1993 | Matador | Los Fabulosos Cadillacs | rock
+1993 | Veneno vil | Fobia | rock
+1994 | Lamento boliviano | Enanitos Verdes | rock
+1994 | Afuera | Caifanes | rock
+1994 | Aquí no es así | Caifanes | rock
+1994 | La ingrata | Café Tacvba | rock
+1994 | Las flores | Café Tacvba | rock
+1995 | La chispa adecuada | Héroes del Silencio | rock
+1995 | Zoom | Soda Stereo | rock
+1995 | Hipnotízame | Fobia | rock
+1995 | El duelo | La Ley | rock
+1995 | La guitarra | Los Auténticos Decadentes | rock
+1995 | Cuando los ángeles lloran | Maná | rock
+1996 | Chilanga banda | Café Tacvba | rock
+1996 | Cómo te extraño mi amor | Café Tacvba | rock
+1996 | La flaca | Jarabe de Palo | rock
+1997 | Gimme tha power | Molotov | rock
+1997 | En el muelle de San Blas | Maná | rock
+1997 | Clavado en un bar | Maná | rock
+1998 | Depende | Jarabe de Palo | rock
+1999 | Siento que | Jumbo | rock
+1999 | La dosis perfecta | Panteón Rococó | rock
+1999 | 19 días y 500 noches | Joaquín Sabina | rock
+2000 | Aquí | La Ley | rock
+2002 | A Dios le pido | Juanes | rock
+2002 | Es por ti | Juanes | rock
+2002 | Mariposa traicionera | Maná | rock
+2003 | Frijolero | Molotov | rock
+2003 | Eres | Café Tacvba | rock
+2003 | Bonito | Jarabe de Palo | rock
+2004 | La camisa negra | Juanes | rock
+2004 | Para tu amor | Juanes | rock
+2005 | Cita en el quirófano | Panda, PXNDX | rock
+2006 | Los malaventurados no lloran | Panda, PXNDX | rock
+2006 | Labios compartidos | Maná | rock
+2006 | Bendita tu luz | Maná | rock
+2003 | Soñé | Zoé | rock
+2006 | Sognare | División Minúscula | rock
+2006 | Frágil | Allison | rock
+2007 | Me enamora | Juanes | rock
+2008 | Nada | Zoé | rock
+2010 | Dulce soledad | Enjambre | rock
+2011 | Labios rotos | Zoé | rock
+2011 | Lluvia al corazón | Maná | rock
+
+# ---------- REGIONAL MEXICANO ----------
+1953 | Cien años | Pedro Infante | regional
+1965 | Sombras | Javier Solís | regional
+1965 | Payaso | Javier Solís | regional
+1972 | Volver, volver | Vicente Fernández | regional
+1974 | Se me olvidó otra vez | Juan Gabriel | regional
+1986 | La puerta negra | Los Tigres del Norte | regional
+1987 | Tu cárcel | Los Bukis | regional
+1989 | Por tu maldito amor | Vicente Fernández | regional
+1989 | Que no quede huella | Bronco | regional
+1992 | Acá entre nos | Vicente Fernández | regional
+1992 | Como la flor | Selena | regional
+1992 | La carcacha | Selena | regional
+1994 | Amor prohibido | Selena | regional
+1994 | Bidi bidi bom bom | Selena | regional
+1994 | No me queda más | Selena | regional
+1994 | Si una vez | Selena | regional
+1994 | La mesa del rincón | Los Tigres del Norte | regional
+1995 | Como quien pierde una estrella | Alejandro Fernández | regional
+1995 | Te aprovechas | Grupo Límite | regional
+1997 | Jefe de jefes | Los Tigres del Norte | regional
+1997 | Si tú supieras | Alejandro Fernández | regional
+1997 | No sé olvidar | Alejandro Fernández | regional
+1998 | Por mujeres como tú | Pepe Aguilar | regional
+2000 | Secreto de amor | Joan Sebastian | regional
+2004 | Me dediqué a perderte | Alejandro Fernández | regional
+2007 | Estos celos | Vicente Fernández | regional
+2008 | Te presumo | Banda El Recodo | regional
+2009 | La gran señora | Jenni Rivera | regional
+2017 | Adiós amor | Christian Nodal | regional
+2019 | Caballero | Alejandro Fernández | regional
+2018 | De los besos que te di | Christian Nodal | regional
+2019 | Amor tumbado | Natanael Cano | regional
+2020 | Dime cómo quieres | Christian Nodal, Ángela Aguilar | regional
+2020 | El tóxico | Grupo Firme, Carin León | regional
+2021 | Botella tras botella | Gera MX, Christian Nodal | regional
+2021 | Ya no somos ni seremos | Christian Nodal | regional
+2021 | Ya supérame | Grupo Firme | regional
+2022 | No se va | Grupo Frontera | regional
+2022 | Qué agonía | Yuridia, Ángela Aguilar | regional
+2022 | Bebe dame | Fuerza Regida, Grupo Frontera | regional
+2023 | Ella baila sola | Eslabon Armado, Peso Pluma | regional
+2023 | un x100to | Grupo Frontera, Bad Bunny | regional
+2023 | Primera cita | Carin León | regional
+2023 | La diabla | Xavi | regional
+2023 | Lady Gaga | Peso Pluma | regional
+2024 | Tu boda | Óscar Maydon, Fuerza Regida | regional
+
+# ---------- CUMBIA, SALSA, MERENGUE Y BACHATA ----------
+1975 | Llorarás | Dimensión Latina, Oscar D'León | tropical
+1976 | Periódico de ayer | Héctor Lavoe | tropical
+1978 | Pedro Navaja | Rubén Blades, Willie Colón | tropical
+1978 | El cantante | Héctor Lavoe | tropical
+1983 | El africano | Wilfrido Vargas | tropical
+1984 | Cali pachanguero | Grupo Niche | tropical
+1985 | Conga | Miami Sound Machine | tropical
+1986 | La rebelión | Joe Arroyo | tropical
+1989 | Ojalá que llueva café | Juan Luis Guerra | tropical
+1989 | Visa para un sueño | Juan Luis Guerra | tropical
+1990 | Burbujas de amor | Juan Luis Guerra | tropical
+1990 | La bilirrubina | Juan Luis Guerra | tropical
+1990 | Una aventura | Grupo Niche | tropical
+1992 | Amores como el nuestro | Jerry Rivera | tropical
+1993 | La gota fría | Carlos Vives | tropical
+1993 | Macarena | Los del Río | tropical
+1993 | Idilio | Willie Colón | tropical
+1993 | Mi tierra | Gloria Estefan | tropical
+1993 | El tiburón | Proyecto Uno | tropical
+1995 | La tierra del olvido | Carlos Vives | tropical
+1995 | Te conozco bien | Marc Anthony | tropical
+1996 | Cómo te voy a olvidar | Los Ángeles Azules | tropical
+1997 | Y hubo alguien | Marc Anthony | tropical
+1997 | Chan Chan | Buena Vista Social Club | tropical
+1998 | Suavemente | Elvis Crespo | tropical
+1998 | La vida es un carnaval | Celia Cruz | tropical
+1998 | El Niágara en bicicleta | Juan Luis Guerra | tropical
+1999 | Fruta fresca | Carlos Vives | tropical
+1999 | Que alguien me diga | Gilberto Santa Rosa | tropical
+2001 | La negra tiene tumbao | Celia Cruz | tropical
+2001 | Cumbia sobre el río | Celso Piña | tropical
+2001 | Shhh! | A.B. Quintanilla, Kumbia Kings | tropical
+2002 | Obsesión | Aventura | tropical
+2002 | Dos locos | Monchy & Alexandra | tropical
+2004 | Valió la pena | Marc Anthony | tropical
+2004 | Ahora quién | Marc Anthony | tropical
+2004 | Las avispas | Juan Luis Guerra | tropical
+2005 | Un beso | Aventura | tropical
+2009 | Dile al amor | Aventura | tropical
+2010 | Corazón sin cara | Prince Royce | tropical
+2013 | Vivir mi vida | Marc Anthony | tropical
+2013 | Propuesta indecente | Romeo Santos | tropical
+2013 | Darte un beso | Prince Royce | tropical
+2013 | Mis sentimientos | Los Ángeles Azules, Ximena Sariñana | tropical
+2014 | Eres mía | Romeo Santos | tropical
+2015 | La gozadera | Gente de Zona, Marc Anthony | tropical
+2016 | La bicicleta | Carlos Vives, Shakira | tropical
+2018 | Nunca es suficiente | Los Ángeles Azules, Natalia Lafourcade | tropical
+2022 | La bachata | Manuel Turizo | tropical
+
+# ---------- REGGAETÓN Y URBANO ----------
+2003 | Dile | Don Omar | urbano
+2004 | Gasolina | Daddy Yankee | urbano
+2004 | Lo que pasó, pasó | Daddy Yankee | urbano
+2004 | Yo voy | Zion & Lennox, Daddy Yankee | urbano
+2005 | Rompe | Daddy Yankee | urbano
+2005 | Rakata | Wisin & Yandel | urbano
+2005 | Atrévete-te-te | Calle 13 | urbano
+2006 | Pam pam | Wisin & Yandel | urbano
+2006 | Salió el sol | Don Omar | urbano
+2007 | Sexy movimiento | Wisin & Yandel | urbano
+2007 | Ella me levantó | Daddy Yankee | urbano
+2008 | Llamado de emergencia | Daddy Yankee | urbano
+2009 | Abusadora | Wisin & Yandel | urbano
+2009 | El amor | Tito El Bambino | urbano
+2009 | Virtual diva | Don Omar | urbano
+2010 | Danza kuduro | Don Omar, Lucenzo | urbano
+2012 | Limbo | Daddy Yankee | urbano
+2012 | Algo me gusta de ti | Wisin & Yandel, Chris Brown | urbano
+2013 | 6 AM | J Balvin, Farruko | urbano
+2014 | Ay vamos | J Balvin | urbano
+2014 | Travesuras | Nicky Jam | urbano
+2015 | El perdón | Nicky Jam, Enrique Iglesias | urbano
+2015 | Ginza | J Balvin | urbano
+2015 | Borró cassette | Maluma | urbano
+2016 | Hasta el amanecer | Nicky Jam | urbano
+2016 | Chantaje | Shakira, Maluma | urbano
+2016 | Duele el corazón | Enrique Iglesias, Wisin | urbano
+2016 | Safari | J Balvin, Pharrell Williams | urbano
+2016 | Reggaetón lento | CNCO | urbano
+2016 | Me rehúso | Danny Ocean | urbano
+2017 | Despacito | Luis Fonsi, Daddy Yankee | urbano
+2017 | Felices los 4 | Maluma | urbano
+2017 | Mi gente | J Balvin, Willy William | urbano
+2017 | Súbeme la radio | Enrique Iglesias | urbano
+2017 | Échame la culpa | Luis Fonsi, Demi Lovato | urbano
+2017 | Robarte un beso | Carlos Vives, Sebastián Yatra | urbano
+2018 | Me niego | Reik, Ozuna, Wisin | urbano
+2018 | X | Nicky Jam, J Balvin | urbano
+2018 | Calma | Pedro Capó | urbano
+2018 | Malamente | Rosalía | urbano
+2018 | Mía | Bad Bunny, Drake | urbano
+2018 | Taki Taki | DJ Snake, Selena Gomez, Ozuna, Cardi B | urbano
+2019 | Con calma | Daddy Yankee, Snow | urbano
+2019 | Con altura | Rosalía, J Balvin | urbano
+2019 | Callaíta | Bad Bunny, Tainy | urbano
+2019 | Tusa | Karol G, Nicki Minaj | urbano
+2020 | Hawái | Maluma | urbano
+2020 | Dákiti | Bad Bunny, Jhayco | urbano
+2020 | Bichota | Karol G | urbano
+2021 | Todo de ti | Rauw Alejandro | urbano
+2021 | Pepas | Farruko | urbano
+2021 | Yonaguni | Bad Bunny | urbano
+2022 | Tití me preguntó | Bad Bunny | urbano
+2022 | Me porto bonito | Bad Bunny, Chencho Corleone | urbano
+2022 | Provenza | Karol G | urbano
+2022 | Despechá | Rosalía | urbano
+2022 | Quevedo: Bzrp Music Sessions, Vol. 52 | Bizarrap, Quevedo | urbano
+2023 | Shakira: Bzrp Music Sessions, Vol. 53 | Bizarrap, Shakira | urbano
+2023 | TQG | Karol G, Shakira | urbano
+2023 | Lala | Myke Towers | urbano
+2024 | Si antes te hubiera conocido | Karol G | urbano
+2025 | DtMF | Bad Bunny | urbano
+2025 | Baile inolvidable | Bad Bunny | urbano
+2025 | NUEVAYoL | Bad Bunny | urbano
+
+# ---------- EN INGLÉS ----------
+1957 | Jailhouse Rock | Elvis Presley | ingles
+1958 | La Bamba | Ritchie Valens | ingles
+1958 | Johnny B. Goode | Chuck Berry | ingles
+1961 | Can't Help Falling in Love | Elvis Presley | ingles
+1963 | Twist and Shout | The Beatles | ingles
+1965 | (I Can't Get No) Satisfaction | The Rolling Stones | ingles
+1966 | Paint It, Black | The Rolling Stones | ingles
+1967 | Light My Fire | The Doors | ingles
+1968 | Hey Jude | The Beatles | ingles
+1969 | Here Comes the Sun | The Beatles | ingles
+1969 | Bad Moon Rising | Creedence Clearwater Revival | ingles
+1970 | Let It Be | The Beatles | ingles
+1970 | Oye cómo va | Santana | ingles
+1971 | Stairway to Heaven | Led Zeppelin | ingles
+1975 | Bohemian Rhapsody | Queen | ingles
+1976 | Dancing Queen | ABBA | ingles
+1976 | Hotel California | Eagles | ingles
+1977 | We Will Rock You | Queen | ingles
+1977 | Stayin' Alive | Bee Gees | ingles
+1978 | I Will Survive | Gloria Gaynor | ingles
+1978 | Y.M.C.A. | Village People | ingles
+1978 | September | Earth, Wind & Fire | ingles
+1978 | Don't Stop Me Now | Queen | ingles
+1979 | Gimme! Gimme! Gimme! | ABBA | ingles
+1979 | Highway to Hell | AC/DC | ingles
+1979 | Another Brick in the Wall, Pt. 2 | Pink Floyd | ingles
+1980 | Back in Black | AC/DC | ingles
+1980 | Another One Bites the Dust | Queen | ingles
+1981 | Don't Stop Believin' | Journey | ingles
+1982 | Billie Jean | Michael Jackson | ingles
+1982 | Thriller | Michael Jackson | ingles
+1982 | Africa | TOTO | ingles
+1982 | Eye of the Tiger | Survivor | ingles
+1983 | Sweet Dreams (Are Made of This) | Eurythmics | ingles
+1983 | Girls Just Want to Have Fun | Cyndi Lauper | ingles
+1983 | Every Breath You Take | The Police | ingles
+1984 | Wake Me Up Before You Go-Go | Wham! | ingles
+1984 | I Want to Break Free | Queen | ingles
+1984 | Like a Virgin | Madonna | ingles
+1986 | Livin' on a Prayer | Bon Jovi | ingles
+1986 | The Final Countdown | Europe | ingles
+1986 | La isla bonita | Madonna | ingles
+1987 | Sweet Child O' Mine | Guns N' Roses | ingles
+1987 | Never Gonna Give You Up | Rick Astley | ingles
+1987 | I Wanna Dance with Somebody | Whitney Houston | ingles
+1990 | Enjoy the Silence | Depeche Mode | ingles
+1990 | U Can't Touch This | MC Hammer | ingles
+1991 | Smells Like Teen Spirit | Nirvana | ingles
+1991 | Losing My Religion | R.E.M. | ingles
+1991 | Enter Sandman | Metallica | ingles
+1992 | I Will Always Love You | Whitney Houston | ingles
+1993 | What Is Love | Haddaway | ingles
+1993 | The Rhythm of the Night | Corona | ingles
+1994 | Zombie | The Cranberries | ingles
+1995 | Wonderwall | Oasis | ingles
+1996 | Wannabe | Spice Girls | ingles
+1997 | Barbie Girl | Aqua | ingles
+1997 | My Heart Will Go On | Céline Dion | ingles
+1997 | Everybody (Backstreet's Back) | Backstreet Boys | ingles
+1998 | ...Baby One More Time | Britney Spears | ingles
+1998 | Believe | Cher | ingles
+1999 | I Want It That Way | Backstreet Boys | ingles
+1999 | Mambo No. 5 | Lou Bega | ingles
+1999 | Smooth | Santana, Rob Thomas | ingles
+2000 | Bye Bye Bye | *NSYNC | ingles
+2000 | In the End | Linkin Park | ingles
+2002 | Lose Yourself | Eminem | ingles
+2003 | Hey Ya! | OutKast | ingles
+2003 | Crazy in Love | Beyoncé, JAY-Z | ingles
+2003 | Mr. Brightside | The Killers | ingles
+2003 | Toxic | Britney Spears | ingles
+2004 | Yeah! | Usher, Lil Jon, Ludacris | ingles
+2006 | Rehab | Amy Winehouse | ingles
+2006 | Hips Don't Lie | Shakira, Wyclef Jean | ingles
+2007 | Umbrella | Rihanna, JAY-Z | ingles
+2008 | Viva la Vida | Coldplay | ingles
+2008 | Poker Face | Lady Gaga | ingles
+2009 | I Gotta Feeling | The Black Eyed Peas | ingles
+2009 | Bad Romance | Lady Gaga | ingles
+2010 | Rolling in the Deep | Adele | ingles
+2010 | Baby | Justin Bieber, Ludacris | ingles
+2011 | Party Rock Anthem | LMFAO | ingles
+2012 | Gangnam Style | PSY | ingles
+2013 | Wake Me Up | Avicii | ingles
+2013 | Get Lucky | Daft Punk, Pharrell Williams | ingles
+2013 | Happy | Pharrell Williams | ingles
+2014 | Uptown Funk | Mark Ronson, Bruno Mars | ingles
+2014 | Shake It Off | Taylor Swift | ingles
+2015 | Hello | Adele | ingles
+2017 | Shape of You | Ed Sheeran | ingles
+2019 | Blinding Lights | The Weeknd | ingles
+2019 | bad guy | Billie Eilish | ingles
+2020 | Levitating | Dua Lipa | ingles
+2022 | As It Was | Harry Styles | ingles
+2023 | Flowers | Miley Cyrus | ingles
+2024 | Espresso | Sabrina Carpenter | ingles
+2024 | APT. | ROSÉ, Bruno Mars | ingles
