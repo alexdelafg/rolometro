@@ -4,78 +4,240 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5E0F22">
-<title>Rolómetro · El juego de adivinar rolas con la familia y los cuates</title>
+<title>Rolómetro · ¿De qué año es esa rola?</title>
 <meta name="description" content="Suenan 15 segundos de una canción y hay que acomodarla en tu línea del tiempo. Cada quien juega desde su celular. Gratis y sin instalar nada.">
 <meta property="og:title" content="Rolómetro · ¿De qué año es esa rola?">
-<meta property="og:description" content="Suenan 15 segundos y hay que acomodar la canción en tu línea del tiempo. Cada quien desde su celular, gratis y sin instalar nada.">
+<meta property="og:description" content="Suenan 15 segundos y hay que acomodar la canción en tu línea del tiempo. Pruébalo aquí mismo: cada quien desde su celular, gratis y sin instalar nada.">
 <meta property="og:image" content="https://rolometro.onrender.com/portada.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23FFC53D'/%3E%3Ccircle cx='16' cy='16' r='13' fill='%231D040A'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23E3213B'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23FFF6E2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="estilo.css">
 <style>
-.hola { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
-.portada { display: grid; gap: 24px; align-items: center; text-align: center; }
-.portada h1 { font-size: clamp(64px, 17vw, 120px); }
-.portada .lema { font-size: 1.35em; font-weight: 700; margin-top: 10px; text-wrap: balance; }
-.portada .botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 22px; }
+.hola { max-width: 520px; margin: 0 auto; padding: 22px 16px 56px; text-align: center; }
+.portada h1 { font-size: clamp(60px, 18vw, 96px); }
+.portada .lema { font-size: 1.4em; font-weight: 700; margin: 6px 0 18px; }
 .portada .boton { font-size: 1.2em; }
-#rocola svg { display: block; width: min(70vw, 300px); height: auto; margin: 0 auto; }
-.hola h2 { font-size: 2.5em; margin: 56px 0 18px; text-align: center; }
-.pasos-hola { list-style: none; padding: 0; display: grid; gap: 14px; counter-reset: paso; }
-.pasos-hola li { counter-increment: paso; display: grid; grid-template-columns: 58px 1fr; gap: 16px; align-items: center; padding: 16px 18px; border-radius: 10px; background: #2B060Ecc; border: 2px solid var(--borde); }
-.pasos-hola li::before { content: counter(paso); display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(#FFE08A, #FFB020); color: var(--tinta); font: 400 2em Limelight, Georgia, serif; border: 3px solid #FFF6E2; }
-.pasos-hola b { display: block; font-size: 1.15em; color: var(--neon); }
-.trae { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
-.trae div { padding: 18px; border-radius: 6px; background: var(--papel); color: var(--tinta); border-top: 10px solid var(--d); }
-.trae b { display: block; font: 400 1.5em Limelight, Georgia, serif; margin-bottom: 4px; }
-.lista { max-width: 620px; margin: 0 auto; display: grid; gap: 10px; padding-left: 1.2em; }
-.cierre { text-align: center; margin-top: 56px; }
-.cierre .nota { margin-top: 18px; }
-@media (min-width: 760px) { .portada { grid-template-columns: 1.2fr 1fr; text-align: left; } .portada .botones { justify-content: flex-start; } #rocola svg { width: 340px; } .pasos-hola { grid-template-columns: 1fr 1fr; } }
+.baja { margin-top: 18px; color: var(--ambar); font-weight: 700; } .baja span { display: inline-block; animation: b-brinquito .7s ease-in-out infinite; }
+
+.demo { margin-top: 16px; padding: 18px 16px 22px; border-radius: 26px; background: #2B060Eee; border: 3px solid var(--borde); box-shadow: 0 0 0 5px #12030A, 0 0 40px #FF4D3D44; min-height: 430px; scroll-margin-top: 10px; }
+.puntos { display: flex; justify-content: center; gap: 8px; list-style: none; padding: 0; margin-bottom: 14px; }
+.puntos button { width: 44px; height: 30px; display: grid; place-items: center; } .puntos i { display: block; width: 100%; height: 8px; border-radius: 4px; background: #5A1222; }
+.puntos .ya i { background: var(--ambar); } .puntos .aqui i { background: #FFF6E2; box-shadow: 0 0 10px #FFB020; }
+.demo .num { font: 700 .8em Rubik, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--ambar); }
+.demo h2 { font-size: 2.6em; margin: 2px 0 10px; }
+.demo p { text-wrap: balance; }
+.demo .acciones { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+.entra { animation: sube .35s ease-out; }
+
+.tocadiscos { position: relative; display: block; width: 210px; height: 210px; margin: 14px auto; border-radius: 50%; box-shadow: 0 0 0 6px #D5DCE0, 0 0 44px #FF7A3D99; }
+.tocadiscos svg { display: block; width: 100%; height: 100%; animation: gira 6s linear infinite; }
+.tocadiscos b { position: absolute; top: 50%; left: 50%; width: 86px; height: 86px; margin: -43px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(#F2604A, #D81E38 45%, #A80F26); border: 4px solid #FFF6E2; color: #fff; font-size: 38px; padding-left: 6px; box-shadow: 0 0 26px #FF4D3D; animation: b-latido 1s ease-in-out infinite; }
+.sonando { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 4px 0 12px; font-weight: 700; color: var(--neon); }
+.sonando svg { width: 54px; height: 54px; animation: gira 1.8s linear infinite; } .sonando.ya svg { animation: none; opacity: .6; }
+.barras { display: inline-flex; align-items: flex-end; gap: 3px; height: 22px; } .barras i { width: 5px; background: var(--ambar); border-radius: 2px; animation: barra .5s ease-in-out infinite alternate; }
+.barras i:nth-child(2) { animation-duration: .35s; } .barras i:nth-child(3) { animation-duration: .6s; } .barras i:nth-child(4) { animation-duration: .42s; }
+@keyframes barra { from { height: 4px; } to { height: 22px; } }
+.demo .linea { text-align: left; margin-top: 12px; }
+.demo .hueco { min-height: 54px; font-weight: 700; font-size: 1.05em; background: #4A0E1C; animation: focos .7s ease-in-out infinite alternate; }
+.demo .carta-grande { width: 210px; margin: 6px auto 0; border-radius: 110px 110px 8px 8px; } .demo .cuadro { height: 130px; } .demo .cuadro .dib { padding: 16px 0 4px; } .demo .pie-carta .anio { font-size: 52px; line-height: 1; }
+.festejo-demo { margin-top: 18px; } .festejo-demo .cara { display: block; margin: 16px auto 14px; }
+.demo .pasos { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+.juegos { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 12px 0; }
+.juegos button { min-height: 40px; padding: 4px 12px; border-radius: 20px; background: #4A0E1C; border: 2px solid var(--borde); } .juegos .on { background: linear-gradient(#FFE08A, #FFB020); border-color: #FFE9B0; color: var(--tinta); font-weight: 700; }
+.lienzo { position: relative; width: min(100%, 300px); margin: 0 auto; border-radius: 12px; overflow: hidden; border: 3px solid #D5DCE0; }
+.lienzo canvas { display: block; width: 100%; height: auto; touch-action: none; }
+.lienzo .tapa { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: 8px; background: #12030ACC; color: var(--ambar); font: 400 2em Limelight, Georgia, serif; }
+.lienzo .tapa small { font: 700 .5em Rubik, sans-serif; color: var(--marfil); }
+.marca-mini { display: flex; justify-content: space-between; width: min(100%, 300px); margin: 0 auto 6px; font-weight: 700; } .marca-mini b { color: var(--ambar); }
+.asi { list-style: none; padding: 0; display: grid; gap: 10px; margin: 18px 0 4px; text-align: left; counter-reset: n; }
+.asi li { counter-increment: n; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; font-weight: 700; }
+.asi li::before { content: counter(n); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(#FFE08A, #FFB020); color: var(--tinta); font: 400 1.5em Limelight, Georgia, serif; border: 3px solid #FFF6E2; }
+
+.hola > h2 { font-size: 2.3em; margin: 44px 0 14px; }
+.falta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.falta div { padding: 14px 6px; border-radius: 10px; background: var(--papel); color: var(--tinta); font-weight: 700; line-height: 1.2; }
+.falta span { display: block; font-size: 2.2em; margin-bottom: 4px; } .falta small { display: block; font-weight: 500; color: #8A2A3C; margin-top: 2px; }
+.trae { margin-top: 16px; color: var(--suave); }
+.cierre { margin-top: 36px; } .cierre .nota { margin-top: 16px; font-size: .9em; }
 </style>
 </head>
 <body>
 <main class="hola">
-  <section class="portada">
-    <div>
-      <h1>Rolómetro</h1>
-      <p class="lema">Suenan 15 segundos de una rola. ¿De qué año es?</p>
-      <p style="margin-top:10px">El juego de música para la fiesta: cada quien desde su celular, con la tele de marcador si quieren. Gratis y sin instalar nada.</p>
-      <div class="botones"><a class="boton" href="/">Crear una partida</a><a class="boton suave" href="/">Tengo un código</a></div>
-    </div>
-    <div id="rocola"></div>
+  <header class="portada">
+    <h1>Rolómetro</h1>
+    <p class="lema">Suena una rola 15 segundos.<br>¿De qué año es?</p>
+    <a class="boton" href="/">Crear una partida</a>
+    <p class="baja">o pruébalo aquí abajo <span>👇</span></p>
+  </header>
+
+  <section class="demo" id="demo">
+    <ol class="puntos" id="puntos"></ol>
+    <div id="paso" aria-live="polite"></div>
   </section>
 
-  <h2>Cómo se juega</h2>
-  <ol class="pasos-hola">
-    <li><div><b>Alguien crea la partida</b>Sale un código de 4 letras y un QR. Los demás entran con su celular y se ponen cara con una selfie.</div></li>
-    <li><div><b>Suena la rola</b>Solo 15 segundos, de una parte sorpresa. Nadie ve el título.</div></li>
-    <li><div><b>Acomódala en tu línea</b>¿Salió antes o después de las canciones que ya tienes? Si le atinas, te quedas la carta.</div></li>
-    <li><div><b>Roba, reta y baila</b>Si alguien falla, los demás pueden robarle la carta. Gana quien junte 10, y su cara baila en la tele.</div></li>
-  </ol>
-
-  <h2>Qué trae</h2>
-  <div class="trae">
-    <div data-d="1980"><b>989 canciones</b>De los 50 a hoy: rock, pop, hip hop, disco, country, boleros, regional, cumbia, reggaetón. Mitad en inglés, mitad en español, y tú eliges la mezcla.</div>
-    <div data-d="1990"><b>Minijuegos</b>Cada tantas rolas, 25 segundos de Pajarito, Carritos, Piñata, Topos o Memorama por una ficha extra. Para los que no son tan buenos con la música.</div>
-    <div data-d="2000"><b>Tu cara, en caricatura</b>Una selfie se vuelve dibujo con sombrero, lentes o bigote, y eliges tu paso de baile para cuando ganes.</div>
-    <div data-d="1970"><b>Modo tele</b>Abre la partida en la tele y todos ven el marcador, las líneas del tiempo y quién va ganando.</div>
+  <h2>Qué necesitas</h2>
+  <div class="falta">
+    <div><span>📱</span>Un cel por persona<small>con internet</small></div>
+    <div><span>🔊</span>Dónde suene<small>un cel o tu Spotify</small></div>
+    <div><span>📺</span>Una tele<small>si quieren, de marcador</small></div>
   </div>
-
-  <h2>Qué se necesita</h2>
-  <ul class="lista">
-    <li>Un celular por persona o por equipo, con internet. De 1 a 12 jugadores.</li>
-    <li>Para la música hay dos caminos: <strong>muestras gratis</strong>, que suenan en un celular sin cuenta de nada, o <strong>Spotify Premium</strong> de quien organiza, en la bocina que quiera. El juego te lleva paso a paso.</li>
-    <li>Una tele con navegador, si quieren marcador grande. Es opcional.</li>
-  </ul>
+  <p class="trae">989 rolas en inglés y en español, de los 50 a hoy · De 1 a 12 jugadores · Gratis, sin instalar nada</p>
 
   <section class="cierre">
     <a class="boton" href="/">Crear una partida</a>
-    <p class="nota">Si tarda en abrir, espera un minuto: el servidor se duerme cuando nadie juega y se está despertando.</p>
+    <p class="nota">¿Tarda en abrir? Espera un minuto: el servidor se está despertando.</p>
   </section>
 </main>
 <script src="dibujos.js"></script>
-<script>document.getElementById('rocola').innerHTML = rocola();</script>
+<script src="minis.js"></script>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const BASE = [{ anio: 1976, titulo: 'Dancing Queen', artista: 'ABBA' }, { anio: 2004, titulo: 'Gasolina', artista: 'Daddy Yankee' }];
+  // El número es el de /prueba en el servidor.
+  const ROLAS = [
+    { n: 0, anio: 1982, titulo: 'Billie Jean', artista: 'Michael Jackson', categoria: 'ingles' },
+    { n: 1, anio: 1968, titulo: 'Hey Jude', artista: 'The Beatles', categoria: 'clasico' },
+    { n: 2, anio: 2017, titulo: 'Despacito', artista: 'Luis Fonsi', categoria: 'urbano' },
+    { n: 3, anio: 1990, titulo: 'Rayando el sol', artista: 'Maná', categoria: 'rock' },
+  ];
+  const BAILES = { cumbia: 'Cumbia', caballo: 'Caballo dorado', moonwalk: 'Moonwalk', robot: 'El robot', quebradita: 'Quebradita', trompo: 'Trompo', headbang: 'Headbang', maroma: 'Maroma', terremoto: 'Terremoto' };
+  const MINIS = { topos: 'Topos', pinata: 'Piñata', carritos: 'Carritos', pajarito: 'Pajarito', memorama: 'Memorama' };
+  const AYUDA = { topos: 'Pégale a los topos, no a las bombas', pinata: '¡Dale a la piñata!', carritos: 'Toca izquierda o derecha', pajarito: 'Toca para aletear', memorama: 'Busca los pares' };
+  const PASOS = 5, DURA = 12;
+
+  let paso = 0, llegado = 0, fila = ROLAS.slice().sort(() => Math.random() - .5), rola = fila[0], puso = null, mudo = false, restan = 0, reloj = null;
+  let baile = 'cumbia', cual = 'topos', corrida = null, puntos = null, pintado = -1;
+  const audio = new Audio();
+
+  const discoSvg = `<svg viewBox="0 0 200 200" aria-hidden="true">${disco(100, 100, 98)}</svg>`;
+  const barras = '<span class="barras" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
+  const lugarBueno = () => BASE.filter(c => c.anio < rola.anio).length;
+  const textoHueco = i => i === 0 ? `Antes de ${BASE[0].anio}` : i === BASE.length ? `Después de ${BASE[i - 1].anio}` : `Entre ${BASE[i - 1].anio} y ${BASE[i].anio}`;
+  const carta = c => `<li class="carta" ${decada(c)}><span class="anio">${c.anio}</span><span class="txt">${c.titulo}<small>${c.artista}</small></span></li>`;
+
+  function callar() { clearInterval(reloj); reloj = null; restan = 0; audio.pause(); }
+
+  function play() {
+    callar();
+    rola = fila.shift(); fila.push(rola);
+    puso = null; mudo = false; restan = 15;
+    audio.onloadedmetadata = () => { try { audio.currentTime = Math.max(0, Math.min(audio.duration - 16, 2 + Math.random() * 10)); } catch (_) {} };
+    audio.onerror = () => { mudo = true; pintar(); };
+    audio.src = `/prueba?n=${rola.n}`;
+    const p = audio.play();
+    if (p) p.catch(() => { mudo = true; pintar(); });
+    reloj = setInterval(() => {
+      if (--restan <= 0) callar();
+      const s = document.querySelector('.sonando');
+      if (s) s.outerHTML = sonando();
+    }, 1000);
+    ir(1);
+  }
+
+  const sonando = () => mudo
+    ? `<p class="sonando ya">${discoSvg}<span>No cargó el sonido. Es «${rola.titulo}», de ${rola.artista}.</span></p>`
+    : restan > 0 ? `<p class="sonando">${discoSvg}<span>Sonando ${barras} ${restan} s</span></p>` : `<p class="sonando ya">${discoSvg}<span>Se acabaron los 15 segundos</span></p>`;
+
+  const vistas = [
+    () => `<p class="num">Paso 1 de 4</p><h2>Ponle play</h2><p>Sube el volumen 🔊</p>
+      <button class="tocadiscos" data-a="play" aria-label="Poner la rola">${discoSvg}<b>▶</b></button>
+      <p class="nota">Va a sonar una rola sorpresa, solo 15 segundos.</p>`,
+    () => `<p class="num">Paso 2 de 4</p><h2>¿De qué año es?</h2>${sonando()}<p><strong>Toca dónde va</strong> en tu línea del tiempo:</p>
+      <ol class="linea">${BASE.map((c, i) => `<li><button class="hueco" data-lugar="${i}">${textoHueco(i)}</button></li>${carta(c)}`).join('')}<li><button class="hueco" data-lugar="${BASE.length}">${textoHueco(BASE.length)}</button></li></ol>`,
+    () => {
+      const bien = puso === lugarBueno();
+      return `<p class="num">Paso 3 de 4</p><h2>${bien ? '¡Le atinaste!' : '¡Casi!'}</h2>
+        <div class="carta-grande" ${decada(rola)}><div class="cuadro">${dibujo(rola)}</div><div class="pie-carta"><span class="anio">${rola.anio}</span><b>${rola.titulo}</b>${rola.artista}</div></div>
+        ${bien ? `<div class="festejo-demo"><p><strong>Te quedas la carta</strong> y tu monito baila. Elige su paso:</p>
+          <div class="pasos">${Object.keys(BAILES).map(k => `<button data-baile="${k}" class="${baile === k ? 'on' : ''}">${BAILES[k]}</button>`).join('')}</div>
+          <span class="cara grande baila b-${baile}" id="monito" style="--c:#E3213B"><svg viewBox="0 0 300 300" aria-hidden="true">${monito(2, '#E3213B')}</svg></span></div>`
+          : `<p style="margin-top:14px">No te la quedas… y en el juego <strong>otro te la puede robar</strong>.</p>`}
+        <div class="acciones"><button class="boton suave" data-a="play">Otra rola</button><button class="boton" data-a="sigue">Siguiente</button></div>`;
+    },
+    () => `<p class="num">Paso 4 de 4</p><h2>¡Minijuego!</h2><p>Sale cada 3 rolas. <strong>Quien haga más puntos gana una ficha.</strong></p>
+      <div class="juegos">${Object.keys(MINIS).map(k => `<button data-mini="${k}" class="${cual === k ? 'on' : ''}">${MINIS[k]}</button>`).join('')}</div>
+      <div class="marca-mini"><span id="tiempo">${puntos === null ? DURA : 0} s</span><span>Puntos: <b id="pts">${puntos || 0}</b></span></div>
+      <div class="lienzo"><canvas id="lienzo" width="360" height="520"></canvas><button class="tapa" id="tapa" data-a="jugar">${puntos === null ? `Toca para jugar<small>${AYUDA[cual]}</small>` : `${puntos} punto${puntos === 1 ? '' : 's'}<small>Toca para jugar otra vez</small>`}</button></div>
+      <div class="acciones"><button class="boton" data-a="sigue">${puntos === null ? 'Saltar' : 'Listo'}</button></div>`,
+    () => `<h2>¡Ya sabes jugar!</h2><p>Gana quien junte <strong>10 cartas</strong>.</p>
+      <ol class="asi"><li>Tú creas la partida</li><li>Les pasas el código o el QR</li><li>Cada quien juega en su cel</li></ol>
+      <div class="acciones"><a class="boton" href="/">Crear una partida</a><button class="boton suave" data-a="otra">Ver la demo otra vez</button></div>`,
+  ];
+
+  function pintar() {
+    el('puntos').innerHTML = Array.from({ length: PASOS }, (_, i) => `<li class="${i === paso ? 'aqui' : i <= llegado ? 'ya' : ''}"><button data-ir="${i}" aria-label="Paso ${i + 1}"${i > llegado ? ' disabled' : ''}><i></i></button></li>`).join('');
+    el('paso').innerHTML = `<div class="${pintado === paso ? '' : 'entra'}">${vistas[paso]()}</div>`;   // solo entra animado al cambiar de paso
+    pintado = paso;
+    if (paso === 3) fondoMini();
+  }
+
+  function ir(n) {
+    if (corrida) { corrida.fuera = true; corrida = null; }
+    if (n === 1 && !rola) n = 0;
+    if (n !== 1 && n !== 2) callar();
+    if (n === 2 && puso === null) n = restan || mudo ? 1 : 0;
+    if (n === 3) puntos = null;
+    paso = n; llegado = Math.max(llegado, n);
+    pintar();
+    const r = el('demo').getBoundingClientRect();
+    if (r.top < 0 || r.top > innerHeight * .4) el('demo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---- el minijuego de muestra
+  const lienzo = () => el('lienzo'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  function preparar(juego) {
+    const l = lienzo(), c = l.getContext('2d');
+    l.width = MW * dpr; l.height = MH * dpr;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    juego.dibuja(c);
+    return c;
+  }
+  function fondoMini() { preparar(JUEGOS[cual](azarDe(7))); }
+  function jugar() {
+    const juego = JUEGOS[cual](azarDe(Date.now() % 100000)), c = preparar(juego), yo = corrida = { juego, fuera: false };
+    el('tapa').hidden = true;
+    const t0 = performance.now(), fin = t0 + DURA * 1000;
+    let antes = t0;
+    const cuadro = t => {
+      if (yo.fuera || corrida !== yo) return;
+      const dt = Math.min(.05, (t - antes) / 1000);
+      antes = t;
+      if (t < fin) juego.paso(dt);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      juego.dibuja(c);
+      el('pts').textContent = juego.puntos;
+      el('tiempo').textContent = `${Math.max(0, Math.ceil((fin - t) / 1000))} s`;
+      if (t < fin) return requestAnimationFrame(cuadro);
+      corrida = null; puntos = juego.puntos;
+      pintar();
+    };
+    requestAnimationFrame(cuadro);
+  }
+  document.addEventListener('pointerdown', ev => {
+    if (!corrida || ev.target !== lienzo()) return;
+    ev.preventDefault();
+    const r = ev.target.getBoundingClientRect();
+    corrida.juego.toque((ev.clientX - r.left) / r.width * MW, (ev.clientY - r.top) / r.height * MH);
+  });
+
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.a === 'play') return play();
+    if (d.lugar) { puso = Number(d.lugar); return ir(2); }
+    if (d.baile) { baile = d.baile; for (const x of document.querySelectorAll('[data-baile]')) x.classList.toggle('on', x === b); el('monito').className = `cara grande baila b-${baile}`; return; }
+    if (d.mini) { if (corrida) { corrida.fuera = true; corrida = null; } cual = d.mini; puntos = null; return pintar(); }
+    if (d.a === 'jugar') return jugar();
+    if (d.a === 'sigue') return ir(paso + 1);
+    if (d.a === 'otra') { llegado = 0; puso = null; return ir(0); }
+    if (d.ir) return ir(Number(d.ir));
+  });
+
+  pintar();
+})();
+</script>
 </body>
 </html>

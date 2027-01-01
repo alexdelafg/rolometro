@@ -246,6 +246,7 @@ async function atender(req, res) {
     return m ? accion(req, res, m[1]) : responder(res, 404, { error: 'No existe.' });
   }
   // `jugando` deja ver si hay una partida abierta antes de publicar una versión nueva.
+  if (ruta === '/prueba') return prueba(res, url.searchParams.get('n'));
   if (ruta === '/salud') return responder(res, 200, { bien: true, jugando: [...salas.values()].reduce((n, s) => n + s.pantallas.size, 0) });
   if (ruta === '/eventos') {
     const s = buscarSala(url.searchParams.get('sala'));
@@ -270,6 +271,23 @@ async function atender(req, res) {
     'cache-control': completo.endsWith('.woff2') ? 'public, max-age=604800' : 'no-cache',
   });
   fs.createReadStream(completo).pipe(res);
+}
+
+// La página de invitación deja oír una rola de muestra. La dirección de la muestra caduca en minutos,
+// así que se busca fresca (a lo mucho una vez por minuto y medio por canción) y se manda para allá.
+const DEMO = ['Billie Jean', 'Hey Jude', 'Despacito', 'Rayando el sol'].map(t => CANCIONES.find(c => c.titulo === t));
+const demoMuestras = new Muestras(() => 0), demoVistas = new Map();
+async function prueba(res, n) {
+  const c = DEMO[Number(n)];
+  let v = c && demoVistas.get(c);
+  if (c && (!v || Date.now() - v.t > 90000)) {
+    v = { t: Date.now(), url: demoMuestras.preparar(c).then(p => p && /^https:\/\//.test(p.url) ? p.url : null, () => null) };
+    demoVistas.set(c, v);
+  }
+  const destino = v && await v.url;
+  if (!destino) { res.writeHead(404, { 'cache-control': 'no-store' }); return res.end(); }
+  res.writeHead(302, { location: destino, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
+  res.end();
 }
 
 const servidor = http.createServer((req, res) => {
