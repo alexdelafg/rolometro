@@ -11,7 +11,7 @@ const FICHAS_MAX = 5;
 const COSTO_CARTA = 3;
 const COSTO_ASALTO = 4;     // fichas por quitarle una carta a otro
 const RACHA = 3;            // cada tantas atinadas seguidas cae una ficha de premio
-const CUENTAS = () => ({ racha: 0, mala: 0, mejor: 0, aciertos: 0, fallas: 0, robos: 0, titulos: 0, minis: 0 });
+const CUENTAS = () => ({ racha: 0, mala: 0, mejor: 0, aciertos: 0, fallas: 0, robos: 0, titulos: 0, minis: 0, reto: 0 });
 
 // Cuántas veces sale cada género por vuelta; dentro de la vuelta van revueltos.
 const MEZCLAS = {
@@ -21,6 +21,7 @@ const MEZCLAS = {
 };
 const MINIS = ['pajarito', 'carritos', 'pinata', 'topos', 'memorama'];
 const MINI = { espera: 6000, dura: 25000, gracia: 4000 };   // cuenta regresiva, juego y margen para que lleguen los puntos
+const DUELO = { cual: 'vasos', dura: 20000 };   // el duelo que se gana con una racha: beer pong, uno contra uno
 const MINIMO = 30;         // canciones que debe haber para jugar
 // Lo que se puede cambiar a media partida; aplica desde la rola que sigue de la que ya está lista.
 const EN_JUEGO = ['parte', 'mezcla', 'categorias', 'desde', 'hasta', 'mini'];
@@ -420,7 +421,7 @@ class Juego {
       const st = j.st;
       if (bien) { st.racha++; st.mala = 0; st.aciertos++; st.mejor = Math.max(st.mejor, st.racha); } else { st.racha = 0; st.mala++; st.fallas++; }
       const premioRacha = bien && st.racha % RACHA === 0;
-      if (premioRacha) j.fichas = Math.min(FICHAS_MAX, j.fichas + 1);
+      if (premioRacha) { j.fichas = Math.min(FICHAS_MAX, j.fichas + 1); st.reto = 1; }   // y el derecho a retar a alguien a un duelo
       r.jugadas.push({ n: j.n, bien, lugar: b.lugar ?? null, titulo, artista, ficha: titulo && artista, robo: false, racha: st.racha, fichaRacha: premioRacha });
     }
     if (this.activo) {
@@ -445,7 +446,7 @@ class Juego {
       if (!this.mini.fin) return;
       // Uno pedido a mano no gasta el turno de nadie.
       if (!this.mini.manual) return this.nuevoTurno();
-      Object.assign(this, { fase: 'listo', mini: null });
+      Object.assign(this, { fase: this.mini.duelo ? this.mini.duelo.vuelve : 'listo', mini: null });
       return this.avisar();
     }
     if (this.fase !== 'revelar') return;
@@ -552,16 +553,51 @@ class Juego {
     this.avisar();
   }
 
+  /** Duelo: quien junta una racha puede retar a otro a un beer pong. Si gana, le quita una carta; si pierde, el otro gana una ficha. */
+  retar(j, n) {
+    if (!['listo', 'revelar'].includes(this.fase)) throw new Error('Se reta entre rola y rola.');
+    if (!j.st.reto) throw new Error(`El duelo se gana con una racha de ${RACHA}.`);
+    const v = this.jugadores.find(x => x.n === n);
+    if (!v || v === j) throw new Error('Elige a quién retar.');
+    if (j.linea.length >= this.ajustes.meta - 1) throw new Error('La última carta se gana de oído.');
+    if (!v.conectado) throw new Error(`${v.nombre} no está conectado.`);
+    if (v.linea.length < 2) throw new Error(`A ${v.nombre} ya no le puedes quitar nada.`);
+    j.st.reto = 0;
+    clearTimeout(this.reloj);
+    this.sonido.callar();
+    const ahora = Date.now();
+    this.mini = {
+      id: this.sigMini = (this.sigMini || 0) + 1, cual: DUELO.cual, manual: true, premio: 'duelo',
+      duelo: { de: j.n, a: v.n, vuelve: this.fase, carta: null, tiros: { [j.n]: [], [v.n]: [] } },
+      empieza: ahora + MINI.espera, termina: ahora + MINI.espera + DUELO.dura,
+      semilla: randomBytes(4).readUInt32BE(0), puntos: new Map(), fin: false, ganadores: [], robado: null,
+    };
+    // `resultado` se queda: si se retó viendo la carta, al acabar el duelo se regresa a verla.
+    Object.assign(this, { fase: 'mini', suena: null, error: null, limite: this.mini.termina });
+    this.reloj = setTimeout(() => this.cerrarMini(), MINI.espera + DUELO.dura + MINI.gracia);
+    this.avisar();
+  }
+
+  /** En el duelo cada toque se anota (en qué paso del juego cayó) para que las demás pantallas lo repitan en vivo. */
+  tirar(j, k) {
+    const m = this.mini, l = this.fase === 'mini' && !m.fin && m.duelo && m.duelo.tiros[j.n];
+    if (!l || !Number.isInteger(k) || k < 0 || k > 4000 || l.length >= 200 || l.includes(k)) return null;
+    l.push(k);
+    return { id: m.id, n: j.n, k };
+  }
+
   /** Cada celular va mandando cuánto lleva; `fin` cuando ya acabó. */
   puntuar(j, p, fin) {
     const m = this.mini;
     if (this.fase !== 'mini' || m.fin || Date.now() < m.empieza - 1000) return;
+    if (m.duelo && j.n !== m.duelo.de && j.n !== m.duelo.a) return;   // en un duelo los demás solo ven
     const x = m.puntos.get(j.n) || { p: 0, fin: false };
     if (x.fin) return;
     x.p = Math.min(999, Math.max(0, Math.round(+p) || 0));
     x.fin = !!fin;
     m.puntos.set(j.n, x);
-    if (this.jugadores.every(q => !q.conectado || m.puntos.get(q.n)?.fin)) return this.cerrarMini();
+    const juegan = m.duelo ? this.jugadores.filter(q => q.n === m.duelo.de || q.n === m.duelo.a) : this.jugadores;
+    if (juegan.every(q => !q.conectado || m.puntos.get(q.n)?.fin)) return this.cerrarMini();
     // La tele va mostrando cómo van, sin saturar a nadie.
     this.avisoMini ||= setTimeout(() => { this.avisoMini = null; this.avisar(); }, 700);
   }
@@ -572,6 +608,7 @@ class Juego {
     clearTimeout(this.reloj);
     m.fin = true;
     this.limite = null;
+    if (m.duelo) return this.cerrarDuelo();
     const de = j => m.puntos.get(j.n)?.p || 0, max = Math.max(0, ...this.jugadores.map(de));
     const ganan = max > 0 ? this.jugadores.filter(j => de(j) === max) : [];
     m.ganadores = ganan.map(j => j.n);
@@ -580,6 +617,29 @@ class Juego {
       if (lider) { lider.fichas--; m.robado = lider.n; }
     }
     for (const g of ganan) { g.fichas = Math.min(FICHAS_MAX, g.fichas + 1); g.st.minis++; }
+    this.avisar();
+  }
+
+  cerrarDuelo() {
+    const m = this.mini, d = m.duelo, p = n => m.puntos.get(n)?.p || 0;
+    const j = this.jugadores.find(x => x.n === d.de), v = this.jugadores.find(x => x.n === d.a);
+    if (j && v && p(j.n) > p(v.n)) {
+      m.ganadores = [j.n];
+      j.st.minis++;
+      if (v.linea.length >= 2) {
+        const i = Math.floor(Math.random() * v.linea.length), [c] = v.linea.splice(i, 1), pos = insertar(j.linea, c);
+        j.st.robos++;
+        d.carta = { anio: c.anio, titulo: c.titulo, artista: c.artista, categoria: c.categoria };
+        if (this.resultado) for (const g of this.resultado.ganoCarta) {
+          if (g.n === v.n) g.pos = i === g.pos ? -1 : g.pos - (i < g.pos ? 1 : 0);
+          if (g.n === j.n && pos <= g.pos) g.pos++;
+        }
+      }
+    } else if (j && v && p(v.n) > p(j.n)) {
+      m.ganadores = [v.n];
+      v.st.minis++;
+      v.fichas = Math.min(FICHAS_MAX, v.fichas + 1);
+    }
     this.avisar();
   }
 
@@ -608,12 +668,13 @@ class Juego {
         id: this.mini.id, cual: this.mini.cual, premio: this.mini.premio, semilla: this.mini.semilla, fin: this.mini.fin,
         espera: Math.max(0, this.mini.empieza - ahora), resta: Math.max(0, this.mini.termina - ahora),
         ganadores: this.mini.ganadores, robado: this.mini.robado,
-        puntos: this.jugadores.map(j => ({ n: j.n, p: this.mini.puntos.get(j.n)?.p || 0 })),
+        duelo: this.mini.duelo ? { de: this.mini.duelo.de, a: this.mini.duelo.a, carta: this.mini.duelo.carta } : null, tiros: this.mini.duelo ? this.mini.duelo.tiros : undefined,
+        puntos: this.jugadores.filter(j => !this.mini.duelo || j.n === this.mini.duelo.de || j.n === this.mini.duelo.a).map(j => ({ n: j.n, p: this.mini.puntos.get(j.n)?.p || 0 })),
       } : null,
       costoCarta: COSTO_CARTA, costoAsalto: COSTO_ASALTO, fichasMax: FICHAS_MAX,
       mazo: esAnfitrion ? this.filtradas().length : undefined,
       jugadores: this.jugadores.map(j => ({
-        n: j.n, nombre: j.nombre, color: j.color, foto: j.foto ? j.foto.v : null, baile: j.baile || null, fichas: j.fichas, conectado: j.conectado, racha: j.st.racha, mala: j.st.mala,
+        n: j.n, nombre: j.nombre, color: j.color, foto: j.foto ? j.foto.v : null, baile: j.baile || null, fichas: j.fichas, conectado: j.conectado, racha: j.st.racha, mala: j.st.mala, reto: j.st.reto > 0,
         confirmado: j.confirmado, paso: j.paso,
         lugar: (j === this.activo || j === yo) ? j.borrador.lugar ?? null : null,
         linea: j.linea.map(c => ({ anio: c.anio, titulo: c.titulo, artista: c.artista, categoria: c.categoria })),

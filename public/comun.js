@@ -146,7 +146,7 @@ const TRISTES = ['llora', 'berrinche', 'caida'];
 const monoTriste = (j, robo) => figura(cara(j), j.color, robo ? 'huye' : TRISTES[(j.n + e.ronda) % 3], 'triste');
 /** Racha de atinadas seguidas (fueguito) o de puras fallas (nubecita). */
 const llama = j => j.racha >= 2 ? `<span class="llama${j.racha >= 3 ? ' fuerte' : ''}">🔥${j.racha}</span>` : j.mala >= 3 ? '<span class="nube">🌧️</span>' : '';
-const dichoRacha = x => x.racha >= 2 ? ` · 🔥 racha de ${x.racha}${x.fichaRacha ? ' (+1 ficha)' : ''}` : '';
+const dichoRacha = x => x.racha >= 2 ? ` · 🔥 racha de ${x.racha}${x.fichaRacha ? ' (+1 ficha y un duelo)' : ''}` : '';
 
 // ---------- reacciones: emojis que suben volando en todas las pantallas ----------
 const REACCIONES = { risa: '😂', fuego: '🔥', aplauso: '👏', jitomate: '🍅', llanto: '😭', corazon: '❤️' };
@@ -187,9 +187,11 @@ const MINIS = {
   carritos: ['Carritos', 'Toca a la izquierda o a la derecha para cambiar de carril. Estrella: +2. Cinco filas sin chocar: puntos dobles.'],
   pinata: ['Piñata', '¡Dale, dale, dale! Pégale a la piñata. Cada estrella que cae vale 5.'],
   topos: ['Topos', 'Pégale a los topos. El dorado vale 3. Si le pegas a una bomba, pierdes 2.'],
+  vasos: ['Beer pong', 'Toca para apuntar y otra vez para la fuerza. Vaso: 2 puntos. Centro: 3. Orilla: 1.'],
   memorama: ['Memorama', 'Voltea dos cartas iguales. Dos pares seguidos valen doble y el tablero completo da 3 más.'],
 };
-const premioMini = m => m.premio === 'robo' ? 'Quien gane le quita una ficha a quien va ganando la partida.' : 'Quien gane se lleva una ficha.';
+const nomDe = n => esc((e.jugadores.find(j => j.n === n) || { nombre: 'Alguien' }).nombre);
+const premioMini = m => m.duelo ? `Si gana ${nomDe(m.duelo.de)}, le quita una carta a ${nomDe(m.duelo.a)}. Si no, ${nomDe(m.duelo.a)} gana una ficha.` : m.premio === 'robo' ? 'Quien gane le quita una ficha a quien va ganando la partida.' : 'Quien gane se lleva una ficha.';
 /** La tabla del minijuego, de más a menos puntos. */
 function tablaMini() {
   const m = e.mini, orden = m.puntos.slice().sort((a, b) => b.p - a.p);
@@ -197,6 +199,12 @@ function tablaMini() {
 }
 function resultadoMini() {
   const m = e.mini, nom = n => esc((e.jugadores.find(j => j.n === n) || { nombre: 'Alguien' }).nombre);
+  if (m.duelo) {
+    const d = m.duelo;
+    if (!m.ganadores.length) return ['Empate', 'Nadie pierde nada.'];
+    if (m.ganadores[0] !== d.de) return [`¡${nom(d.a)} se defendió!`, 'Conserva sus cartas y gana una ficha.'];
+    return [`¡Ganó ${nom(d.de)}!`, d.carta ? `Le quitó «${esc(d.carta.titulo)}» (${d.carta.anio}) a ${nom(d.a)}.` : `A ${nom(d.a)} ya no había qué quitarle.`];
+  }
   if (!m.ganadores.length) return ['Nadie hizo puntos', 'La ficha se queda en la mesa.'];
   const quienes = juntar(m.ganadores.map(nom));
   return [`${m.ganadores.length > 1 ? 'Empate: ' : '¡Ganó '}${quienes}${m.ganadores.length > 1 ? '' : '!'}`, m.robado ? `Le quitó una ficha a ${nom(m.robado)}.` : m.ganadores.length > 1 ? 'Una ficha para cada quien.' : 'Se lleva una ficha.'];

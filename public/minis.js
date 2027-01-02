@@ -225,7 +225,167 @@ const JUEGOS = {
       },
     };
   },
+  // Beer pong: el duelo de la racha. Un toque fija la puntería y otro la fuerza.
+  // Avanza a pasos fijos y anota en cuál cayó cada toque: así la tele repite la jugada idéntica y todos la ven en vivo.
+  vasos(rnd) {
+    const BX = 180, BY = 462, R = 32, ALTO = 62, AMP = .6, D0 = 190, D1 = 430, PASO = 1 / 120, VUELO = .5, PAUSA = .4, K = .5, letreros = avisos();
+    const vaiven = u => { const k = u % 2; return k < 1 ? k : 2 - k; };   // va y viene entre 0 y 1
+    let puntos = 0, fase = 'apunta', reloj = 0, ang = 0, dist = D0, vel = 1, seguidos = 0, tiro = null, vasos = [], n = 0, resto = 0, ultimo = -1;
+    const acomoda = () => { vasos = [{ x: 75 + rnd() * 70, y: 95 + rnd() * 130, ya: 0 }, { x: 215 + rnd() * 70, y: 95 + rnd() * 130, ya: 0 }]; };
+    acomoda();
+    // De la mesa vista desde arriba a la pantalla, en perspectiva: lo lejano queda más chico y más arriba.
+    const ver = (x, y, z) => { const d = (BY - y) / 422, s = 1 / (1 + K * d); return { x: 180 + (x - 180) * s, y: 474 - 318 * d * (1 + K) / (1 + K * d) - (z || 0) * s * .85, s }; };
+    const toca = () => {
+      if (fase === 'apunta') { fase = 'fuerza'; reloj = 0; return true; }
+      if (fase !== 'fuerza') return false;
+      const x = BX + Math.sin(ang) * dist, y = BY - Math.cos(ang) * dist;
+      const m = vasos.filter(v => !v.ya).map(v => ({ v, d: Math.hypot(v.x - x, v.y - y) })).sort((a, b) => a.d - b.d)[0];
+      tiro = { x, y, v: m ? m.v : null, d: m ? m.d : 999, que: m && m.d < 28 ? 'entra' : m && m.d < R + 13 ? 'orilla' : 'fuera' };
+      fase = 'vuela'; reloj = 0;
+      return true;
+    };
+    const paso1 = () => {
+      n++; reloj += PASO; letreros.paso(PASO);
+      for (const v of vasos) if (v.ya) v.ya += PASO;
+      if (fase === 'apunta') ang = (vaiven(reloj * vel / 1.5 + .5) * 2 - 1) * AMP;
+      else if (fase === 'fuerza') dist = D0 + vaiven(reloj * vel) * (D1 - D0);
+      else if (fase === 'vuela' && reloj >= VUELO) {
+        const p = tiro.v && ver(tiro.v.x, tiro.v.y, ALTO + 34);
+        if (tiro.que === 'entra') {
+          seguidos++;
+          const g = (tiro.d < 9 ? 3 : 2) + (seguidos > 1 ? 1 : 0);
+          puntos += g; tiro.v.ya = PASO; vel = Math.min(1.6, vel + .07);
+          letreros.di(`${seguidos > 1 ? '¡Racha! ' : tiro.d < 9 ? '¡Limpia! ' : ''}+${g}`, p.x, p.y);
+          if (vasos.every(v => v.ya)) { puntos += 2; letreros.di('¡Mesa limpia! +2', MW / 2, 330, MENTA); }
+        } else {
+          seguidos = 0;
+          if (tiro.que === 'orilla') { puntos++; letreros.di('¡Casi! +1', p.x, p.y, CREMA); }   // pegó en la orilla del vaso
+        }
+        fase = 'pausa'; reloj = 0;
+      } else if (fase === 'pausa' && reloj >= PAUSA) {
+        fase = 'apunta'; reloj = 0;
+        if (vasos.every(v => v.ya)) acomoda();
+      }
+    };
+    const ovalo = (c, x, y, rx, ry, a, b, alReves) => c.ellipse(x, y, rx, ry, 0, a === undefined ? 0 : a, b === undefined ? 7 : b, !!alReves);
+    const vaso = (c, v) => {
+      const p = ver(v.x, v.y), s = p.s * 1.15, r1 = R * s, r0 = r1 * .64, h = ALTO * s * .85, e1 = r1 * .4, e0 = r0 * .4, X = p.x, Y = p.y;
+      c.globalAlpha = v.ya > .5 ? Math.max(0, 1 - (v.ya - .5) / .3) : 1;
+      c.fillStyle = '#00000055'; c.beginPath(); ovalo(c, X + r0 * .45, Y + e0 * .25, r1 * 1.05, e0 * 1.35); c.fill();
+      const g = c.createLinearGradient(X - r1, 0, X + r1, 0);
+      g.addColorStop(0, '#860D20'); g.addColorStop(.3, '#F23C53'); g.addColorStop(.55, '#D81B35'); g.addColorStop(1, '#6E0919');
+      c.beginPath(); c.moveTo(X - r1, Y - h); c.lineTo(X - r0, Y); ovalo(c, X, Y, r0, e0, Math.PI, 0, true); c.lineTo(X + r1, Y - h); c.closePath();
+      c.fillStyle = g; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke();
+      c.strokeStyle = '#4A06124D'; c.lineWidth = 1.6;
+      for (const f of [.3, .55, .78]) { c.beginPath(); ovalo(c, X, Y - h * f, r0 + (r1 - r0) * f, e0 + (e1 - e0) * f, 0, Math.PI); c.stroke(); }
+      c.beginPath(); ovalo(c, X, Y - h, r1, e1); c.fillStyle = '#FFF6E2'; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 2.5; c.stroke();
+      c.beginPath(); ovalo(c, X, Y - h + e1 * .22, r1 * .8, e1 * .68); c.fillStyle = '#E9A21A'; c.fill();
+      c.beginPath(); ovalo(c, X - r1 * .2, Y - h + e1 * .1, r1 * .42, e1 * .3); c.fillStyle = '#FFE9B0'; c.fill();
+      if (v.ya) { c.beginPath(); ovalo(c, X, Y - h + e1 * .2, 11 * s, 7 * s); c.fillStyle = '#FFFFFF'; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 1.5; c.stroke(); }   // la pelota adentro
+      c.globalAlpha = 1;
+    };
+    const pelota = (c, x, y, z) => {
+      const q = ver(x, y, 0), p = ver(x, y, z), r = 13 * p.s;
+      c.fillStyle = '#00000050'; c.beginPath(); ovalo(c, q.x, q.y, r * 1.05, r * .42); c.fill();
+      const g = c.createRadialGradient(p.x - r * .35, p.y - r * .4, r * .1, p.x, p.y, r);
+      g.addColorStop(0, '#FFFFFF'); g.addColorStop(1, '#EBD9B4');
+      bola(c, p.x, p.y, r); c.fillStyle = g; c.fill(); c.strokeStyle = TINTA; c.lineWidth = 2.2; c.stroke();
+    };
+    return {
+      get puntos() { return puntos; },
+      /** Regresa en qué paso cayó el toque (o nada si no contó). */
+      toque() { if (n === ultimo || !toca()) return; ultimo = n; return n; },
+      paso(dt) { resto += dt; while (resto >= PASO) { resto -= PASO; paso1(); } },
+      /** Para quien mira: repite los toques de otro celular hasta cierto paso. */
+      repite(lista, hasta) { while (n < hasta) { if (lista.indexOf(n) >= 0) toca(); paso1(); } },
+      dibuja(c, deLejos) {
+        noche(c, '#4A0E1F', '#14040A');
+        c.strokeStyle = '#FFF6E255'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 12); c.quadraticCurveTo(MW / 2, 52, MW, 12); c.stroke();
+        for (let i = 0; i < 9; i++) { const u = (i + .5) / 9; bola(c, u * MW, 12 + 40 * u * (1 - u) * 2 + 7, 6.5); pinta2(c, [AMBAR, ROSA, MENTA][i % 3], TINTA, 2); }
+        // la mesa, con su canto
+        const a = ver(14, BY + 26), b = ver(346, BY + 26), d2 = ver(346, 28), d1 = ver(14, 28);
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.lineTo(b.x, b.y + 18); c.lineTo(a.x, a.y + 18); c.closePath(); pinta2(c, '#0A3B2A', TINTA, 3);
+        const felpa = c.createLinearGradient(0, d1.y, 0, a.y); felpa.addColorStop(0, '#0E5139'); felpa.addColorStop(1, '#1B8A60');
+        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.lineTo(d2.x, d2.y); c.lineTo(d1.x, d1.y); c.closePath(); pinta2(c, felpa, AMBAR, 5);
+        c.strokeStyle = '#FFFFFF24'; c.lineWidth = 2;
+        for (const y of [120, 205, 290, 375]) { const p = ver(30, y), q = ver(330, y); c.beginPath(); c.moveTo(p.x, p.y); c.lineTo(q.x, q.y); c.stroke(); }
+        const sx = Math.sin(ang), sy = -Math.cos(ang);
+        if (fase === 'apunta' || fase === 'fuerza') {
+          c.globalAlpha = fase === 'apunta' ? .95 : .45;
+          for (let q = 36; q <= D1 + 6; q += 24) { const p = ver(BX + sx * q, BY + sy * q); c.beginPath(); ovalo(c, p.x, p.y, 4.2 * p.s, 2.4 * p.s); c.fillStyle = CREMA; c.fill(); }
+          c.globalAlpha = 1;
+        }
+        for (const v of vasos.slice().sort((p, q) => p.y - q.y)) if (v.ya < .8) vaso(c, v);
+        if (fase === 'fuerza') {
+          // el aro marca dónde va a caer, a la altura de la boca del vaso
+          const x = BX + sx * dist, y = BY + sy * dist, p = ver(x, y, ALTO * 1.15), q = ver(x, y, 0);
+          c.strokeStyle = '#FFF6E266'; c.lineWidth = 2; c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(p.x, p.y); c.stroke();
+          c.beginPath(); ovalo(c, p.x, p.y, 30 * p.s, 30 * p.s * .4); c.fillStyle = '#FFFFFF40'; c.fill(); c.strokeStyle = AMBAR; c.lineWidth = 4.5; c.stroke();
+        }
+        if (fase === 'vuela') {
+          const u = Math.min(1, reloj / VUELO), fin = tiro.que === 'fuera' ? 0 : ALTO * 1.15;
+          pelota(c, BX + (tiro.x - BX) * u, BY + (tiro.y - BY) * u, 14 + (fin - 14) * u + 680 * u * (1 - u));
+        } else if (fase === 'pausa' && tiro) {
+          const w = Math.min(1, reloj / PAUSA);
+          if (tiro.que === 'entra') {
+            // salpica
+            for (let i = 0; i < 5; i++) { const g = (i - 2) * .55, p = ver(tiro.v.x + Math.sin(g) * 34 * w, tiro.v.y, ALTO + 70 * w - 95 * w * w + i % 2 * 8); bola(c, p.x, p.y, 3.4 * p.s * (1.2 - w)); pinta2(c, '#F7B733', TINTA, 1.5); }
+          } else if (tiro.que === 'orilla') {
+            const dx = tiro.x - tiro.v.x, dy = tiro.y - tiro.v.y, l = Math.hypot(dx, dy) || 1;
+            pelota(c, tiro.x + dx / l * 60 * w, tiro.y + dy / l * 60 * w, Math.max(0, ALTO + 60 * w - 122 * w * w));
+          } else pelota(c, tiro.x + sx * 48 * w, tiro.y + sy * 48 * w, 100 * w * (1 - w));
+        } else pelota(c, BX, BY, 14);
+        letreros.dibuja(c);
+        if (!deLejos) {
+          c.font = '900 21px Rubik, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = TINTA; c.fillStyle = AMBAR;
+          const txt = fase === 'apunta' ? 'TOCA PARA APUNTAR' : fase === 'fuerza' ? 'TOCA PARA LA FUERZA' : '';
+          c.strokeText(txt, MW / 2, 104); c.fillText(txt, MW / 2, 104);
+        }
+      },
+    };
+  },
 };
+
+// ---------- el duelo en vivo: la tele (y el celular de quien mira) repite los toques de cada quien ----------
+const COLCHON = 60;   // pasos de retraso (medio segundo) para que alcancen a llegar los toques
+let vivo = null;
+function atenderDuelo() {
+  const m = e.mini;
+  if (!m || !m.duelo || m.fin) { vivo = null; return; }
+  if (!vivo || vivo.id !== m.id) {
+    const t0 = performance.now(), v = vivo = { id: m.id, semilla: m.semilla, inicio: t0 + m.espera, tope: Math.round((m.resta - m.espera) * .12), lados: {} };
+    [m.duelo.de, m.duelo.a].forEach(n => { v.lados[n] = { tiros: [], juego: JUEGOS.vasos(azarDe(m.semilla)), paso: 0 }; });
+    const cuadro = t => {
+      if (vivo !== v) return;
+      const hasta = Math.min(v.tope, Math.floor((t - v.inicio) * .12) - COLCHON);
+      const lienzos = document.querySelectorAll('canvas[data-duelo]');
+      for (let i = 0; i < lienzos.length; i++) {
+        const lz = lienzos[i], l = v.lados[lz.getAttribute('data-duelo')];
+        if (!l) continue;
+        if (hasta > l.paso) { l.juego.repite(l.tiros, hasta); l.paso = hasta; }
+        const c = lz.getContext('2d');
+        c.setTransform(lz.width / MW, 0, 0, lz.height / MH, 0, 0);
+        l.juego.dibuja(c, true);
+        c.textAlign = 'center'; c.lineWidth = 7; c.lineJoin = 'round'; c.strokeStyle = TINTA; c.fillStyle = AMBAR;
+        const falta = Math.ceil((v.inicio - t) / 1000);
+        c.font = falta > 0 ? '400 44px Limelight, Georgia, serif' : '900 64px Rubik, sans-serif';
+        const txt = falta > 0 ? '¿Listos?' : String(l.juego.puntos);
+        c.strokeText(txt, MW / 2, 118); c.fillText(txt, MW / 2, 118);
+      }
+      requestAnimationFrame(cuadro);
+    };
+    requestAnimationFrame(cuadro);
+  }
+  // Lo que ya guardó el servidor, por si esta pantalla llegó tarde o se perdió algún aviso.
+  for (const n in m.tiros) m.tiros[n].forEach(k => tiroVivo({ id: m.id, n: +n, k }));
+}
+function tiroVivo(d) {
+  const l = vivo && vivo.id === d.id && vivo.lados[d.n];
+  if (!l || l.tiros.indexOf(d.k) >= 0) return;
+  l.tiros.push(d.k);
+  // Llegó tarde: se repite la jugada desde el principio (son milésimas).
+  if (d.k < l.paso) { l.juego = JUEGOS.vasos(azarDe(vivo.semilla)); l.paso = 0; }
+}
 
 // ---------- la corrida en este celular ----------
 let corrida = null, miniVisto = null;
@@ -235,6 +395,7 @@ function atenderMini() {
   if (!m || m.fin) { if (!m) miniVisto = null; return cerrarMiniAqui(); }
   if (miniVisto === m.id) return;
   miniVisto = m.id;
+  if (m.duelo && m.duelo.de !== e.yo && m.duelo.a !== e.yo) return;   // duelo ajeno: solo se ve
   if (m.resta < 9000 || !JUEGOS[m.cual]) return;   // llegó tarde: ve cómo van los demás
   if (ed) cerrarCara();
   const t0 = performance.now(), empieza = t0 + m.espera, termina = t0 + m.resta, juego = JUEGOS[m.cual](azarDe(m.semilla)), [nombre, ayuda] = MINIS[m.cual];
@@ -253,7 +414,8 @@ function atenderMini() {
     const t = performance.now();
     if (t < empieza || t >= termina) return;
     const r = lienzo.getBoundingClientRect();
-    juego.toque((ev.clientX - r.left) / r.width * MW, (ev.clientY - r.top) / r.height * MH);
+    const k = juego.toque((ev.clientX - r.left) / r.width * MW, (ev.clientY - r.top) / r.height * MH);
+    if (m.duelo && k !== undefined) mandar('/jugar/tiro', { sala, id, k }).catch(() => {});   // para que lo vean en la tele
   });
   const enviar = fin => { yo.mandado = juego.puntos; yo.ultimoEnvio = performance.now(); return mandar('/jugar/puntos', { sala, id, p: juego.puntos, fin }); };
   const acabar = () => {

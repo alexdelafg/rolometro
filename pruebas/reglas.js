@@ -159,6 +159,32 @@ const fija = (g, anio) => { g.pista.cancion = { anio, titulo: 'Zafiro', artista:
   a.fichas = 5; a.linea = [1, 2, 3, 4, 5].map(i => carta(1950 + i)); assert.throws(() => g.asaltar(a, b.n), /de oído/);
   await g.poner(); a.fichas = 5; a.linea = [carta(1980)]; assert.throws(() => g.asaltar(a, b.n), /entre rola/);
 
+  // Duelo: la racha de 3 da derecho a retar; si gana el que reta, se lleva una carta; si no, el otro gana una ficha
+  g = nuevo(3, { meta: 9 }); [a, b, d] = g.jugadores;
+  a.linea = [carta(1980)]; b.linea = [carta(1970), carta(1990), carta(2000)]; d.linea = [carta(1985)]; b.fichas = 0;
+  assert.throws(() => g.retar(a, b.n), /racha de 3/);
+  a.st.reto = 1; assert(g.vista(a).jugadores[0].reto);
+  assert.throws(() => g.retar(a, a.n)); assert.throws(() => g.retar(a, d.n), /ya no le puedes/);
+  g.retar(a, b.n);
+  assert.equal(g.fase, 'mini'); assert.equal(a.st.reto, 0);
+  let vm = g.vista(d).mini; assert.equal(vm.cual, 'vasos'); assert.deepEqual([vm.duelo.de, vm.duelo.a], [a.n, b.n]); assert.equal(vm.puntos.length, 2);
+  g.mini.empieza = Date.now();
+  g.puntuar(d, 50, true); assert.equal(g.mini.puntos.size, 0, 'los que ven no puntúan');
+  assert.equal(g.tirar(d, 5), null); assert.deepEqual(g.tirar(a, 120), { id: g.mini.id, n: a.n, k: 120 }); assert.equal(g.tirar(a, 120), null); assert.equal(g.tirar(a, 1.5), null);
+  assert.deepEqual(g.vista(d).mini.tiros[a.n], [120]);
+  g.puntuar(a, 7, true); assert(!g.mini.fin); g.puntuar(b, 4, true); assert(g.mini.fin);
+  assert.deepEqual(g.mini.ganadores, [a.n]); assert.equal(a.linea.length, 2); assert.equal(b.linea.length, 2); assert.equal(g.vista(d).mini.duelo.carta.titulo[0], 'T');
+  g.siguiente(); assert.equal(g.fase, 'listo'); assert.equal(g.mini, null);
+  a.st.reto = 1; g.retar(a, b.n); g.mini.empieza = Date.now(); g.puntuar(a, 2, true); g.puntuar(b, 6, true);
+  assert.deepEqual(g.mini.ganadores, [b.n]); assert.equal(b.fichas, 1); assert.equal(b.linea.length, 2); assert.equal(a.linea.length, 2);
+  g.siguiente();
+  a.st.reto = 1; g.retar(a, b.n); g.mini.empieza = Date.now(); g.puntuar(a, 3, true); g.puntuar(b, 3, true);
+  assert.deepEqual(g.mini.ganadores, [], 'empate: nadie pierde nada'); assert.equal(b.linea.length, 2); g.siguiente();
+  // Retar viendo la carta regresa a verla
+  a.linea = [carta(1980)]; await g.poner(); fija(g, 1990); g.confirmar(g.activo, { lugar: 0 }); if (g.fase === 'robo') g.revelar();
+  assert.equal(g.fase, 'revelar'); a.st.reto = 1; if (a.linea.length > 7) a.linea.length = 2;
+  g.retar(a, b.n); assert(g.resultado); g.saltar(); assert.equal(g.fase, 'revelar');
+
   // Premios del final: uno por persona
   g = nuevo(3); [a, b, d] = g.jugadores;
   Object.assign(a.st, { robos: 3, mejor: 4, fallas: 1 }); Object.assign(b.st, { mejor: 3, titulos: 2, fallas: 5 }); Object.assign(d.st, { fallas: 6, minis: 1 });

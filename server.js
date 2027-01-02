@@ -122,6 +122,8 @@ const deJugador = {
   paso: (s, j) => s.juego.paso(j),
   comprar: (s, j) => s.juego.comprar(j),
   asaltar: (s, j, d) => s.juego.asaltar(j, Number(d.n)),
+  retar: (s, j, d) => s.juego.retar(j, Number(d.n)),
+  tiro: (s, j, d) => { const t = s.juego.tirar(j, Number(d.k)); if (t) for (const x of s.pantallas) mandar(x.res, 'tiro', t); },
   // Reacciones: no cambian nada del juego, solo vuelan en todas las pantallas.
   reaccion: (s, j, d) => {
     const cual = REACCIONES.indexOf(String(d.cual)), ahora = Date.now();
@@ -129,7 +131,7 @@ const deJugador = {
     j.ultimaReaccion = ahora;
     for (const x of s.pantallas) mandar(x.res, 'reaccion', { n: j.n, cual: REACCIONES[cual] });
   },
-  siguiente: (s, j) => { const g = s.juego; if (!g.activo || g.activo === j || s.esAnfitrion(j) || !g.activo.conectado) g.siguiente(); },
+  siguiente: (s, j) => { const g = s.juego, d = g.fase === 'mini' && g.mini.duelo; if (!g.activo || g.activo === j || s.esAnfitrion(j) || !g.activo.conectado || (d && (d.de === j.n || d.a === j.n))) g.siguiente(); },
   salir: (s, j) => s.juego.quitar(j.n),
   control: (s, j) => s.juego.tomarControl(j),
   foto: (s, j, d) => {

@@ -41,8 +41,15 @@ function pintarMesa() {
   } else if (e.fase === 'robo') {
     escena = marco(`<h1>¿Alguien se la roba?</h1><p>Si crees que ${esc(activo.nombre)} falló, reta desde tu celular. Pueden retar todos.</p><span data-limite></span>`);
   } else if (e.fase === 'mini') {
-    const m = e.mini, res = m.fin ? resultadoMini() : null;
-    escena = `<div class="dicho">${m.fin ? `<div class="caras n${Math.min(5, m.ganadores.length)}">${m.ganadores.slice(0, 5).map(monoDe).join('')}</div><h1>${res[0]}</h1><p>${res[1]}</p>` : `<p>Minijuego · cada quien en su celular</p><h1>${MINIS[m.cual][0]}</h1><p>${MINIS[m.cual][1]}</p><p class="premio">${premioMini(m)}</p><span data-limite></span>`}</div>${tablaMini()}`;
+    const m = e.mini, res = m.fin ? resultadoMini() : null, du = m.duelo;
+    if (du) {
+      // Duelo: los dos frente a frente con sus puntos en grande. Al final baila el que ganó y sufre el que perdió.
+      const lado = n => {
+        const p = (m.puntos.filter(x => x.n === n)[0] || { p: 0 }).p, gana = m.fin && m.ganadores.indexOf(n) >= 0;
+        return `<div class="lado${gana ? ' gana' : ''}">${m.fin && m.ganadores.length && !gana ? tristeDe(n) : monoDe(n)}<b>${nomDe(n)}</b><span class="num">${p}</span></div>`;
+      };
+      escena = `<div class="dicho duelo"><p>Duelo de beer pong</p><div class="versus">${lado(du.de)}<strong>VS</strong>${lado(du.a)}</div>${m.fin ? `<h1>${res[0]}</h1><p>${res[1]}</p>` : `<p class="premio">${premioMini(m)}</p><span data-limite></span>`}</div>`;
+    } else escena = `<div class="dicho">${m.fin ? `<div class="caras n${Math.min(5, m.ganadores.length)}">${m.ganadores.slice(0, 5).map(monoDe).join('')}</div><h1>${res[0]}</h1><p>${res[1]}</p>` : `<p>Minijuego · cada quien en su celular</p><h1>${MINIS[m.cual][0]}</h1><p>${MINIS[m.cual][1]}</p><p class="premio">${premioMini(m)}</p><span data-limite></span>`}</div>${tablaMini()}`;
   } else if (e.fase === 'revelar') {
     const r = e.resultado, g = r.ganoCarta;
     // Bailan los que ganaron la carta y, si queda lugar, sufren los que fallaron.
@@ -80,6 +87,19 @@ function pintar(nuevo) {
   $('#mesa').hidden = enSala;
   enSala ? pintarSala() : pintarMesa();
   verAsalto();
+  pintarDuelo();
+}
+
+// ---------- duelo en vivo: las dos mesas a pantalla completa y el público abajo ----------
+function pintarDuelo() {
+  const m = e.mini, hay = e.fase === 'mini' && m && m.duelo && !m.fin;
+  $('#duelo').hidden = !hay;
+  atenderDuelo();
+  if (!hay) return pinta('duelo', '');
+  const de = n => e.jugadores.filter(j => j.n === n)[0];
+  const lado = n => `<div class="lado"><div class="quien">${cara(de(n))}<b>${nomDe(n)}</b></div><canvas data-duelo="${n}" width="540" height="780"></canvas></div>`;
+  const publico = e.jugadores.filter(j => j.n !== m.duelo.de && j.n !== m.duelo.a && j.conectado).slice(0, 8);
+  pinta('duelo', `<div class="ring">${lado(m.duelo.de)}<div class="centro"><p>Duelo de</p><h1>Beer pong</h1><strong>VS</strong><span data-limite></span><p class="premio">${premioMini(m)}</p></div>${lado(m.duelo.a)}</div>${publico.length ? `<div class="publico">${publico.map(j => mono(j)).join('')}</div>` : ''}`);
 }
 
 const entrar = () => { location.search = `?sala=${encodeURIComponent($('#codigo').value.replace(/[^a-z]/gi, '').slice(0, 4).toUpperCase())}`; };
@@ -103,6 +123,7 @@ if (!sala) pedirCodigo();
 else conectar(() => `/eventos?${new URLSearchParams({ sala, p: pantalla, suena: suenaAqui ? 1 : 0 })}`, pintar, {
   tocar: d => tocar(d, r => mandarPantalla('sonando', r)),
   reaccion: volar,
+  tiro: tiroVivo,
   callar,
   // 410 = la sala no existe. Si solo se cayó la red, se reintenta.
   cerrada: reabrir => mandar('/jugar/estoy', { sala }).then(reabrir, err => (/no existe/.test(err.message) ? pedirCodigo('Ese código no existe o la partida ya se cerró.') : reabrir())),

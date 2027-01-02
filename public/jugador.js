@@ -194,6 +194,7 @@ function pintar(nuevo) {
   if (!yo) return olvidar('Ya no estás en la partida.');
   recordarCara(yo);
   atenderMini();
+  atenderDuelo();
   const mando = e.anfitrion === e.yo, jefe = e.jugadores.find(j => j.n === e.anfitrion);
   if (mando && e.fuente === 'spotify' && e.spotify?.conectado) prepararSpotify();
   const clave = `${e.ronda}|${e.fase === 'adivina' ? 'a' : e.fase === 'robo' ? 'r' : 'x'}`;
@@ -208,14 +209,17 @@ function pintar(nuevo) {
   const caraDe = (n, clase) => { const j = e.jugadores.find(x => x.n === n); return j ? cara(j, clase) : ''; };
   const monoDe = n => { const j = e.jugadores.find(x => x.n === n); return j ? mono(j) : ''; };
   const comprable = yo.fichas >= e.costoCarta && yo.linea.length < e.ajustes.meta - 1;
-  // Asalto: por más fichas, le quitas una carta al azar a quien tú elijas.
-  const victimas = e.jugadores.filter(j => j !== yo && j.linea.length >= 2);
-  const asaltable = ['listo', 'revelar'].includes(e.fase) && yo.fichas >= e.costoAsalto && yo.linea.length < e.ajustes.meta - 1 && victimas.length > 0;
-  if (!asaltable) asaltando = false;
-  const asaltar = !asaltable ? '' : asaltando
-    ? `<div class="panel elige-asalto"><p><strong>¿A quién asaltas?</strong> Le quitas una carta al azar.</p>${victimas.map(j => `<button class="boton suave" data-asalto="${j.n}">${cara(j)}${esc(j.nombre)} · ${plural(j.linea.length, 'carta', 'cartas')}</button>`).join('')}<button class="boton suave" data-a="noasalto">Mejor no</button></div>`
-    : `<button class="boton suave" data-a="asalto">Asaltar a alguien: ${e.costoAsalto} fichas</button>`;
-  const comprar = `<div class="tienda">${comprable ? `<button class="boton suave" data-a="comprar">Cambiar ${e.costoCarta} fichas por una carta</button>` : ''}${asaltar}</div>`;
+  // Entre rola y rola: asalto (por fichas, le quitas una carta a quien elijas) y duelo (el premio de una racha).
+  const victimas = e.jugadores.filter(j => j !== yo && j.linea.length >= 2), rivales = victimas.filter(j => j.conectado);
+  const entre = ['listo', 'revelar'].includes(e.fase) && yo.linea.length < e.ajustes.meta - 1;
+  const asaltable = entre && yo.fichas >= e.costoAsalto && victimas.length > 0, retable = entre && yo.reto && rivales.length > 0;
+  if ((eligiendo === 'asalto' && !asaltable) || (eligiendo === 'reto' && !retable)) eligiendo = '';
+  const lista = (quienes, dicho) => `<div class="panel elige-asalto"><p>${dicho}</p>${quienes.map(j => `<button class="boton suave" data-victima="${j.n}">${cara(j)}${esc(j.nombre)} · ${plural(j.linea.length, 'carta', 'cartas')}</button>`).join('')}<button class="boton suave" data-a="noelijo">Mejor no</button></div>`;
+  const asaltar = eligiendo === 'asalto' ? lista(victimas, '<strong>¿A quién asaltas?</strong> Le quitas una carta al azar.')
+    : asaltable ? `<button class="boton suave" data-a="asalto">Asaltar a alguien: ${e.costoAsalto} fichas</button>` : '';
+  const retar = eligiendo === 'reto' ? lista(rivales, '<strong>¿A quién retas?</strong> Beer pong de 20 segundos. Si ganas, le quitas una carta; si pierdes, esa persona gana una ficha.')
+    : retable ? '<button class="boton reto" data-a="reto">🔥 Retar a alguien a un beer pong</button>' : '';
+  const comprar = `<div class="tienda">${retar}${comprable ? `<button class="boton suave" data-a="comprar">Cambiar ${e.costoCarta} fichas por una carta</button>` : ''}${asaltar}</div>`;
 
   let arriba = '', campos = '', medio = '', abajo = '', control = '', pie = '';
   const cabeza = `<div class="cabeza" style="--c:${yo.color}"><div><button class="micara" data-a="cara" aria-label="Cambiar mi cara">${cara(yo)}</button><strong>${esc(yo.nombre)}</strong>${e.fase === 'sala' ? '' : `${fichas(yo.fichas, e.fichasMax)}${llama(yo)}<span>${yo.linea.length} de ${e.ajustes.meta}</span>`}</div></div>`;
@@ -284,7 +288,7 @@ function pintar(nuevo) {
   } else if (e.fase === 'revelar') {
     const r = e.resultado, mia = r.jugadas.find(x => x.n === yo.n), gane = r.ganoCarta.find(x => x.n === yo.n);
     const titulo = gane ? (mia.robo ? '¡Se la robaste!' : '¡Le atinaste!') : mia ? 'No era ahí' : r.ganoCarta.length ? `Carta para ${esc(juntar(r.ganoCarta.map(g => nombre(g.n))))}` : 'Nadie se la llevó';
-    const rachaMia = mia && !mia.robo && mia.racha >= 2 ? `<p class="racha">🔥 Racha de ${mia.racha}${mia.fichaRacha ? ' · ¡te cae una ficha!' : mia.racha % 3 === 2 ? ' · una más y te cae una ficha' : ''}</p>` : '';
+    const rachaMia = mia && !mia.robo && mia.racha >= 2 ? `<p class="racha">🔥 Racha de ${mia.racha}${mia.fichaRacha ? ' · ¡ficha y derecho a un duelo!' : mia.racha % 3 === 2 ? ' · una más y te cae una ficha' : ''}</p>` : '';
     const otros = r.ganoCarta.map(g => monoDe(g.n)).join('') + (mia ? monoTriste(yo, mia.robo) : '');
     arriba = `<h1>${titulo}</h1>${rachaMia}${gane ? festejo(yo) : otros ? `<div class="bailan">${otros}</div>` : ''}`;
     medio = `<div class="carta-grande${r.portada ? ' con-foto' : ''}" ${decada(r)}><div class="cuadro">${dibujo(r)}${r.portada ? `<img src="${esc(r.portada)}" alt="" onerror="this.remove()">` : ''}</div><div class="pie-carta"><span class="anio">${r.anio}</span><b>${esc(r.titulo)}</b>${esc(r.artista)}</div></div>
@@ -293,13 +297,19 @@ function pintar(nuevo) {
     if (meToca || mando || !activo.conectado) pie = `<div><button class="boton" data-a="siguiente">${e.jugadores.some(j => j.linea.length >= e.ajustes.meta) ? 'Ver quién ganó' : 'Siguiente'}</button></div>`;
 
   } else if (e.fase === 'mini') {
-    const m = e.mini, [nombreMini, ayuda] = MINIS[m.cual];
+    const m = e.mini, [nombreMini, ayuda] = MINIS[m.cual], du = m.duelo, enDuelo = du && (du.de === yo.n || du.a === yo.n);
     if (m.fin) {
-      const [titulo, detalle] = resultadoMini();
-      arriba = `<h1>${m.ganadores.includes(yo.n) ? (m.ganadores.length > 1 ? '¡Empataste!' : '¡Ganaste el minijuego!') : titulo}</h1><p style="margin-top:8px">${m.ganadores.includes(yo.n) && m.ganadores.length === 1 ? (m.robado ? `Le quitaste una ficha a ${esc(nombre(m.robado))}.` : 'Te llevas una ficha.') : detalle}</p>${m.ganadores.includes(yo.n) ? festejo(yo) : ''}`;
-      if (meToca || mando || !activo.conectado) pie = '<div><button class="boton" data-a="siguiente">Seguir con la música</button></div>';
-    } else arriba = `<h1>Minijuego: ${nombreMini}</h1><p style="margin-top:8px">${ayuda} ${premioMini(m)}</p>`;
-    medio = tablaMini();
+      const [titulo, detalle] = resultadoMini(), gane = m.ganadores.includes(yo.n);
+      const mio = !gane ? titulo : du ? (du.de === yo.n ? '¡Ganaste el duelo!' : '¡Te defendiste!') : m.ganadores.length > 1 ? '¡Empataste!' : '¡Ganaste el minijuego!';
+      const suya = du && du.carta ? `«${esc(du.carta.titulo)}» (${du.carta.anio})` : '';
+      const dicho = du ? (!enDuelo || !m.ganadores.length ? detalle : gane ? (du.de === yo.n ? (suya ? `Le quitaste ${suya} a ${esc(nombre(du.a))}.` : detalle) : 'Conservas tus cartas y ganas una ficha.') : du.a === yo.n && suya ? `Te quitó ${suya}.` : detalle)
+        : gane && m.ganadores.length === 1 ? (m.robado ? `Le quitaste una ficha a ${esc(nombre(m.robado))}.` : 'Te llevas una ficha.') : detalle;
+      arriba = `<h1>${mio}</h1><p style="margin-top:8px">${dicho}</p>${gane ? festejo(yo) : enDuelo && m.ganadores.length ? `<div class="bailan">${monoTriste(yo)}</div>` : ''}`;
+      if (meToca || mando || !activo.conectado || enDuelo) pie = '<div><button class="boton" data-a="siguiente">Seguir con la música</button></div>';
+    } else arriba = du ? `<h1>Duelo: ${esc(nombre(du.de))} contra ${esc(nombre(du.a))}</h1><p style="margin-top:8px">Beer pong. ${premioMini(m)}</p>` : `<h1>Minijuego: ${nombreMini}</h1><p style="margin-top:8px">${ayuda} ${premioMini(m)}</p>`;
+    // Quien no juega el duelo lo ve en vivo, aquí y en la tele.
+    const lado = n => `<div><b>${esc(nombre(n))}</b><canvas data-duelo="${n}" width="360" height="520"></canvas></div>`;
+    medio = du && !m.fin && !enDuelo ? `<div class="duelo-vivo">${lado(du.de)}${lado(du.a)}</div>` : tablaMini();
 
   } else if (e.fase === 'final') {
     const gano = e.ganadores.includes(yo.n);
@@ -325,7 +335,7 @@ function pintar(nuevo) {
 }
 
 // ---------- toques ----------
-let dondePasos = 0, asaltando = false;
+let dondePasos = 0, eligiendo = '';
 document.addEventListener('scroll', ev => { if (ev.target.classList && ev.target.classList.contains('pasos')) dondePasos = ev.target.scrollLeft; }, true);
 const textos = () => ({ titulo: $('#titulo')?.value || '', artista: $('#artista')?.value || '' });
 let relojBorrador;
@@ -341,8 +351,8 @@ document.addEventListener('click', async ev => {
   const { a, lugar: l, robo: r, campo, valor, genero, fuente, ficha, n, quitar, baile } = b.dataset;
   if (baile) { guarda.poner('rolo-baile', baile); return accion('baile', { cual: baile }); }
   if (b.dataset.reac) return accion('reaccion', { cual: b.dataset.reac });
-  if (b.dataset.asalto) { asaltando = false; return accion('asaltar', { n: +b.dataset.asalto }); }
-  if (a === 'asalto' || a === 'noasalto') { asaltando = a === 'asalto'; return pintar(e); }
+  if (b.dataset.victima) { const que = eligiendo === 'reto' ? 'retar' : 'asaltar'; eligiendo = ''; return accion(que, { n: +b.dataset.victima }); }
+  if (a === 'asalto' || a === 'reto' || a === 'noelijo') { eligiendo = a === 'noelijo' ? '' : a; return pintar(e); }
   if (a === 'premios') return compartirPremios();
   if (campo) return accion('ajustes', { [campo]: valor });
   if (genero) { const c = e.ajustes.categorias; return accion('ajustes', { categorias: c.includes(genero) ? c.filter(x => x !== genero) : [...c, genero] }); }
@@ -399,6 +409,7 @@ function escuchar() {
   conectar(() => `/eventos?${new URLSearchParams({ sala, id, p: pantalla, suena: suenaAqui ? 1 : 0 })}`, pintar, {
     tocar: d => tocar(d, r => accion('sonando', r)),
     reaccion: volar,
+    tiro: tiroVivo,
     callar: () => { callar(); reproductor?.pause().catch(() => {}); },
     // Se cortó: o falló la red, o la partida ya no existe (entonces `accion` regresa al inicio).
     cerrada: reabrir => mandar('/jugar/estoy', { sala, id }).then(reabrir, err => (err.codigo === 410 ? olvidar(err.message) : reabrir())),

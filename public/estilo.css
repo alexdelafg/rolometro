@@ -253,6 +253,7 @@ details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weigh
 .tele .vuela { font-size: 5.5em; }
 .reacciones { display: flex; margin: 0 -3px 14px; } .reacciones button { flex: 1; min-height: 50px; margin: 0 3px; font-size: 26px; line-height: 1; border-radius: 12px; background: #4A0E1C; border: 2px solid var(--borde); transition: transform .1s; } .reacciones button:active { transform: scale(1.3); }
 /* asalto */
+.boton.reto { background: linear-gradient(#FF9A1F, #E3213B); color: #fff; border-color: #FFC53D; text-shadow: 0 1px 0 #7A0A1A; animation: arde .45s ease-in-out infinite alternate; }
 .tienda { display: grid; grid-gap: 10px; } .tienda:empty { display: none; }
 .elige-asalto { display: grid; grid-gap: 10px; } .elige-asalto .boton { justify-content: flex-start; } .elige-asalto .cara { margin-right: 10px; }
 #asalto { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 29; display: flex; align-items: center; justify-content: center; padding: 20px; background: #12030AE6; text-align: center; }
@@ -312,7 +313,7 @@ details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weigh
 .dicho [data-limite] { font: 400 2.6em Limelight, Georgia, serif; } .dicho .jugadas { font-size: 1.15em; grid-gap: .4em; }
 .escena .ganador { max-width: none; justify-items: center; padding: 2.4em 4.5em; border-width: .9em; } .ganador h1 { font-size: 7.4em; }
 .tele .carta-grande { width: 17.5em; flex: none; border-radius: 8.7em 8.7em .5em .5em; } .tele .cuadro { height: 13em; } .tele .con-foto .cuadro { height: 17em; height: calc(17.5em - 12px); } .tele .pie-carta { font-size: 1.1em; padding: .4em .6em .6em; } .tele .pie-carta .anio { font-size: 3.9em; }
-.marcador { display: grid; grid-gap: .5em; align-content: start; list-style: none; padding: 0; }
+.marcador { display: grid; grid-template-columns: minmax(0, 1fr); grid-gap: .5em; align-content: start; list-style: none; padding: 0; }
 .marcador li { padding: .35em .8em .4em; border-radius: 4px; background: var(--papel); color: var(--tinta); border: .22em solid var(--c); border-left-width: .9em; }
 .marcador li.toca { background: linear-gradient(#FFE08A, #FFB020); box-shadow: 0 0 1.5em #FFB020AA; }
 .marcador .arriba, .marcador .abajo { display: flex; align-items: center; } .marcador .nombre { flex: 1; min-width: 0; font-weight: 700; font-size: 1.15em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -320,6 +321,24 @@ details summary { cursor: pointer; min-height: 44px; padding: 10px 0; font-weigh
 .tele .cara { width: 1.9em; height: 1.9em; border-width: .14em; } .tele .gente .cara { width: 2.1em; height: 2.1em; margin: -.25em .5em -.25em -.35em; } .tele .jugadas .cara { margin-right: .5em; }
 .tele .mono { font-size: .72em; margin: 0 .7em; } .tele .caras.festejan.n1 .mono, .tele .caras.festejan.n2 .mono { font-size: .95em; } .tele .caras.n3 .mono { font-size: .78em; margin: 0 .5em; } .tele .caras.n4 .mono { font-size: .62em; margin: 0 .4em; } .tele .caras.n5 .mono { font-size: .5em; margin: 0 .4em; } .tele .dicho .caras { display: flex; padding: .6em 0 .5em; } .tele .cara.grande { width: 8.5em; height: 8.5em; margin: 0 .6em; } .tele .cara.enorme { width: 20em; height: 20em; margin: 0; border: .4em solid #E9EEF0; box-shadow: 0 0 0 .4em var(--c), 0 0 3em #FFB02088; }
 .marcador li { display: flex; align-items: center; } .marcador .cara { width: 2.7em; height: 2.7em; margin: 0 .6em 0 -.25em; border-color: #1D040A; } .marcador .datos { flex: 1; min-width: 0; } .muchos .datos { display: flex; align-items: center; } .marcador.muchos .cara { width: 1.6em; height: 1.6em; margin: 0 .45em 0 -.3em; }
+#duelo { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1D040A; background: radial-gradient(circle at 50% 0, #6A1126, #1D040A 75%); }
+#duelo .ring { display: flex; align-items: center; justify-content: center; }
+#duelo .lado { text-align: center; } #duelo .quien { display: flex; align-items: center; justify-content: center; margin-bottom: .45em; font-size: 1.7em; } #duelo .quien .cara { width: 1.7em; height: 1.7em; margin-right: .45em; }
+#duelo canvas { display: block; width: 21.46em; height: 31em; border-radius: 1em; border: .25em solid var(--ambar); box-shadow: 0 0 2.2em #FFB02066; }
+#duelo .centro { width: 17em; margin: 0 2em; text-align: center; } #duelo .centro p { font-size: 1.25em; } #duelo h1 { font-size: 4em; line-height: 1.1; }
+#duelo .centro strong { display: block; margin: .15em 0; font: 400 5em/1 Limelight, Georgia, serif; color: var(--rojo); text-shadow: 0 0 .4em #FF3D00; }
+#duelo [data-limite] { display: block; margin-bottom: .3em; font: 400 3em Limelight, Georgia, serif; } #duelo .premio { color: var(--ambar); }
+#duelo .publico { display: flex; justify-content: center; margin-top: 1em; } .tele #duelo .publico .mono { font-size: .4em; margin: 0 1.6em; }
+.duelo-vivo { display: flex; margin: 0 -5px; } .duelo-vivo > div { flex: 1; min-width: 0; margin: 0 5px; text-align: center; } .duelo-vivo b { display: block; margin-bottom: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.duelo-vivo canvas { display: block; width: 100%; height: auto; border-radius: 12px; border: 3px solid var(--ambar); }
+.dicho.duelo { max-width: none; justify-items: center; text-align: center; grid-gap: .5em; } .dicho.duelo h1 { font-size: 3.6em; }
+.versus { display: flex; align-items: center; justify-content: center; }
+.versus .lado { display: flex; flex-direction: column; align-items: center; width: 13em; padding: 1em .6em .6em; border-radius: .8em; border: .2em solid var(--borde); background: #2A081099; }
+.versus .lado.gana { border-color: var(--ambar); box-shadow: 0 0 2em #FFB02099; }
+.versus .lado b { max-width: 100%; margin-top: .5em; font-size: 1.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.versus .num { font: 400 3.6em/1.1 Limelight, Georgia, serif; color: var(--ambar); }
+.versus > strong { margin: 0 .5em; font: 400 3.4em/1 Limelight, Georgia, serif; color: var(--rojo); text-shadow: 0 0 .4em #FF3D00; }
+.tele .versus .mono { font-size: .8em; margin: 0; }
 .tele .tabla-mini { width: 21em; flex: none; grid-gap: .45em; } .tele .tabla-mini li { min-height: 2.9em; padding: .15em .9em .15em .5em; font-size: 1.25em; border-radius: .4em; } .tele .tabla-mini .cara { width: 2.3em; height: 2.3em; margin-right: .7em; } .tele .tabla-mini.muchos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 27em; } .tele .tabla-mini.muchos li { font-size: 1em; min-height: 2.5em; } .dicho .premio { color: var(--ambar); font-weight: 700; } .dicho .caras { display: flex; }
 .tele .fichas i { width: 1.05em; height: 1.05em; margin-right: .25em; }
 .marcador.muchos { grid-gap: .3em; } .muchos li { display: flex; align-items: center; padding: 0 .6em; min-height: 2em; } .muchos .arriba { flex: 1; min-width: 0; } .muchos .nombre { font-size: 1em; } .muchos .num { font-size: 1.25em; } .muchos .abajo { margin-left: .6em; } .muchos .est { display: none; } .muchos .fichas i { width: .75em; height: .75em; margin-right: .1em; }
